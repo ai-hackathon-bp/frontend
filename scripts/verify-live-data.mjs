@@ -21,7 +21,7 @@ try {
   await call(admin,'/auth/login','POST',{email:process.env.ADMIN_EMAIL||values.ADMIN_EMAIL,password:process.env.ADMIN_PASSWORD||values.ADMIN_PASSWORD});
   const state=await call(admin,'/admin/dev/state');assert.equal(state.catalogMode,'live');assert.ok(state.counts.currentOffers>0);
   const samples=await call(admin,'/admin/dev/samples?source=gvh');assert.ok(samples.length>0);assert.ok(samples.every(x=>x.sourceUrl.startsWith('https://arfigyelo.gvh.hu/')));
-  const page=await admin.newPage();await page.goto('/dev');await page.getByRole('heading',{name:'Live data workbench'}).waitFor();await page.getByRole('heading',{name:'Source evidence'}).waitFor();
+  const page=await admin.newPage();await page.goto('/dev');await page.getByRole('heading',{name:'Live data workbench'}).waitFor();await page.getByRole('heading',{name:'Source evidence'}).waitFor();await page.getByRole('heading',{name:'Catalog coverage'}).waitFor();assert.ok(state.catalogCrawls.some(c=>c.completedPages>12&&c.cataloguedProducts>400));
   if (!state.busy && state.sources.some(source=>source.id==='spar' && source.enabled)) {
     await page.getByLabel('Source to test').selectOption('spar');
     const request=page.waitForResponse(response=>response.url().includes('/admin/dev/refresh?source=spar&sample=true'));

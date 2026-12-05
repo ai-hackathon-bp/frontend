@@ -114,6 +114,7 @@ export default function Comparison() {
           Adjust filters
         </Link>
       </div>
+      {c.quoteWarnings?.map(w=><Notice key={w}>{w}</Notice>)}
       {c.bestTotal != null ? (
         <div className="value-strip">
           <div>

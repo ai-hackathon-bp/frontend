@@ -904,3 +904,6 @@ input[type="range"] {
 .dev-page details { padding: 12px 0; border-bottom: 1px solid #e6e8df; }
 .dev-page .actions { margin: 14px 0; }
 .image-paste { margin-top: 14px; }
+
+.dev-page .dev-table { max-height: 560px; overflow: auto; }
+.dev-page .dev-table thead { position: sticky; top: 0; background: white; z-index: 1; }

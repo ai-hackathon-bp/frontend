@@ -16,3 +16,7 @@ Runtime mode comes from /auth/config. Image scans and matching allow bounded inf
 
 ## Clipboard and live-data tools
 Paste an image with Ctrl/Cmd+V on shopping capture or receipt upload, or use the Paste button where clipboard permissions are supported. The same JPEG/PNG/WebP validation applies. Live-stack administrators can open `/dev` to run bounded source tests, inspect evidence/jobs and test catalog/scan flows. Run `node scripts/verify-live-data.mjs` against the live stack after a successful GVH refresh; administrator credentials come from the ignored sibling database/.env. This smoke checks transport and price provenance, not OCR accuracy. See [live-data setup](https://github.com/ai-hackathon-bp/database/blob/main/docs/LIVE_DATA.md).
+
+
+## Complete catalogs and personalized matching
+Full live refresh now follows all public API pages and product sitemaps with durable resume and coverage counts; `/dev` exposes completion and failures. The live startup script in database enables local AI for typed lists and images by default. Hungarian quantities and per-user saved defaults/confirmed history guide real catalog suggestions; no-history matches are labeled guesses. See [live data](https://github.com/ai-hackathon-bp/database/blob/main/docs/LIVE_DATA.md) and [AI contracts](https://github.com/ai-hackathon-bp/database/blob/main/docs/AI_INTEGRATION.md). Run `frontend/scripts/verify-personalized-ai.mjs` against the live AI stack for actual inference checks.

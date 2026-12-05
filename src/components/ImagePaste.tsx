@@ -16,6 +16,7 @@ export default function ImagePaste({ onImages, disabled = false, multiple = fals
   callback.current = onImages;
   const [message, setMessage] = useState("");
   const [reading, setReading] = useState(false);
+  const readingRef = useRef(false);
   function accept(files: File[]) {
     if (!files.length) { setMessage("Copy an image, then paste it here with Ctrl+V or ⌘V."); return; }
     const selected = multiple ? files : files.slice(0, 1);
@@ -28,7 +29,7 @@ export default function ImagePaste({ onImages, disabled = false, multiple = fals
   acceptRef.current = accept;
   useEffect(() => {
     function paste(event: ClipboardEvent) {
-      if (disabled || reading) return;
+      if (disabled || readingRef.current) return;
       const files = Array.from(event.clipboardData?.items || [])
         .filter(item => item.kind === "file" && item.type.startsWith("image/"))
         .map(item => item.getAsFile()).filter((file): file is File => !!file);
@@ -38,12 +39,13 @@ export default function ImagePaste({ onImages, disabled = false, multiple = fals
     }
     window.addEventListener("paste", paste);
     return () => window.removeEventListener("paste", paste);
-  }, [disabled, reading]);
+  }, [disabled]);
   async function read() {
     if (!navigator.clipboard?.read) {
       setMessage("Use Ctrl+V or ⌘V to paste an image. This browser does not support the clipboard button.");
       return;
     }
+    readingRef.current = true;
     setReading(true);
     try {
       const items = await navigator.clipboard.read();
@@ -54,7 +56,7 @@ export default function ImagePaste({ onImages, disabled = false, multiple = fals
       }
       accept(files);
     } catch { setMessage("Clipboard access was unavailable. Use Ctrl+V or ⌘V, or upload the image."); }
-    finally { setReading(false); }
+    finally { readingRef.current = false; setReading(false); }
   }
   return <div className="image-paste">
     <button type="button" className="button secondary" disabled={disabled || reading} onClick={read}>

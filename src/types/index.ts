@@ -10,6 +10,7 @@ export interface Product {
   name: string;
   brand: string;
   categoryId: string;
+  packageKnown?: boolean;
   packageAmount: number;
   packageUnit: string;
   multipack: number;
@@ -32,6 +33,8 @@ export interface ListItem {
   alternatives: Product[];
   explanation?: string;
   matchType?: string;
+  matchingProvider?: string;
+  matchingContext?: string;
   confidence?: number;
 }
 export interface ShoppingList {
@@ -99,6 +102,7 @@ export interface Basket {
   savings: number | null;
 }
 export interface Comparison {
+  quoteWarnings?: string[];
   id: number;
   shoppingList: ShoppingList;
   baskets: Basket[];

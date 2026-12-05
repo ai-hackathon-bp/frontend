@@ -99,7 +99,7 @@ export default function App() {
           "consumer-content " +
           (location.pathname.includes("/results") ||
           location.pathname.includes("/stores/") ||
-          location.pathname.includes("/comparisons/")
+          location.pathname.includes("/comparisons/") || location.pathname === "/dev"
             ? "results-content"
             : "")
         }

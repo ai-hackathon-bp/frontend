@@ -115,7 +115,7 @@ export default function Twin() {
                               })
                             }
                           >
-                            Always prefer
+                            Prefer by default
                           </button>
                           <button
                             className="text-link danger"
