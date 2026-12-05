@@ -16,6 +16,7 @@ import { ProductPicker } from "../receipts/ReceiptReview";
 import type { Product, Twin } from "../../types";
 import { money } from "../../utils/format";
 import "./profile.css";
+import TwinAnalytics from "./TwinAnalytics";
 const TwinAvatar = lazy(() => import("./avatar/TwinAvatar"));
 interface Favorite extends Product {
   purchaseCount: number;
@@ -168,6 +169,7 @@ export default function Profile() {
           )}
         </div>
       </section>
+      <TwinAnalytics profile={p} />
       <section>
         <div className="profile-section-title">
           <div>

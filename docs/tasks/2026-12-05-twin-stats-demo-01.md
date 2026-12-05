@@ -1,0 +1,10 @@
+# Digital Twin statistics and showcase audit
+Owner: Codex integrator. Branch codex/twin-stats-demo-01. Isolated sibling worktrees: /home/adytm/github/baskettwin-showcase. Status: phase1 complete; phase2 active.
+User order is mandatory: FIRST finish polished Digital Twin analytics; ONLY THEN audit/fix demo-blocking issues across the shopping/receipt/learning loop, including earlier duplicate-preview timeout. Analytics should use actual profile data where available; illustrative content must be clearly labeled and must not enter user preferences or claim measured model accuracy.
+Phase1 ownership: frontend digital-twin statistics component/styles/tests, Profile.tsx/Twin.tsx integration; no API/schema/config/lock changes. Phase2 ownership will be recorded after feature completion; preserve parallel agents' source and worktrees. Bases: backend f6bf808, frontend15a0ab9, database7c624f0, runtimeb9eb106 (fetched origin/main).
+Read recommend-06 and receipt-confirm-01 handoffs. V1–V19 immutable; current Windows planning estimate rules must be preserved. No fake price/availability/training evidence. Keep private keys/env/receipts out of Git. Use separate disposable test containers/volumes and current main compatibility checks before publication.
+Acceptance phase1: responsive polished graphs, real owner-scoped metrics/associations, labeled example mode, keyboard/reduced-motion access, unit/build/browser/visual checks. Then phase2: full-loop browser and live provider checks, targeted fixes with regression/review, publication and CI, honest remaining source/deployment limits.
+
+User refinement: concise investor/data-partner copy; profile metrics stay real and sample charts remain explicitly labeled. Read-only independent feature review passed after conditional chart role fixed empty-state button semantics.
+
+Phase1 complete: npm build, 23/23 unit tests, 3/3 targeted Playwright tests, desktop/mobile visual inspection and independent review passed. Phase2 ownership: admin catalog maintenance/controller and regression tests; Developer.tsx/API client; isolated full-loop verification and operating docs. No schema/lockfile modifications planned.

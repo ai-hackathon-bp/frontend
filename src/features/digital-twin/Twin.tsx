@@ -14,6 +14,7 @@ import {
 } from "../../components/ui";
 import { money } from "../../utils/format";
 import { ProductPicker } from "../receipts/ReceiptReview";
+import TwinAnalytics from "./TwinAnalytics";
 export default function Twin() {
   const qc = useQueryClient();
   const q = useQuery({
@@ -68,6 +69,7 @@ export default function Twin() {
         {t.confidenceNote} One substitution is an observation, not a permanent
         preference. Explicit choices override learning.
       </Notice>
+      <TwinAnalytics profile={t} />
       {categories.length ? (
         <div className="twin-preferences">
           {categories.map((category) => {
