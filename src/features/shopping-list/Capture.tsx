@@ -1,8 +1,225 @@
-import {useEffect,useRef,useState} from 'react';
-import {useMutation,useQueryClient} from '@tanstack/react-query';
-import {useNavigate} from 'react-router-dom';
-import {Camera,Upload,FileText,ScanLine} from 'lucide-react';
-import {api} from '../../api/client';
-import type {ShoppingList} from '../../types';
-import {PageTitle,Notice,ErrorState,Stepper} from '../../components/ui';
-export default function Capture({demo}:{demo:boolean}){const nav=useNavigate();const qc=useQueryClient();const input=useRef<HTMLInputElement>(null);const camera=useRef<HTMLInputElement>(null);const [file,setFile]=useState<File|null>(null);const [preview,setPreview]=useState('');const [text,setText]=useState('');useEffect(()=>{if(!file){setPreview('');return;}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file]);const create=useMutation({mutationFn:async(fixture?:string)=>{if(file&&!fixture){const data=new FormData();data.append('file',file);return api<ShoppingList>('/shopping-lists/scan','POST',data);}return api<ShoppingList>('/shopping-lists','POST',{text,fixture:fixture==='manual'?undefined:fixture});},onSuccess:list=>{qc.setQueryData(['list',String(list.id)],list);qc.invalidateQueries({queryKey:['lists']});nav(`/shopping/${list.id}/review`,{state:{warning:list.extraction?.warning}});}});return <div className="narrow"><Stepper step={0}/><PageTitle eyebrow="LET’S START WITH YOUR LIST" title="What’s in your next basket?">Handwritten, printed, or straight from your head.</PageTitle><div className="capture-grid"><div className="upload-zone">{preview?<img className="upload-preview" src={preview} alt="Your uploaded shopping list"/>:<><span className="scan-icon"><ScanLine size={45} strokeWidth={1.3}/></span><h2>Scan your shopping list</h2><p className="muted">A photo is a good place to start.</p></>}<input ref={input} hidden type="file" aria-label="Upload shopping list" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/><input ref={camera} hidden type="file" accept="image/*" capture="environment" onChange={e=>setFile(e.target.files?.[0]||null)}/><div className="actions"><button className="button" onClick={()=>camera.current?.click()}><Camera size={19}/>Take a photo</button><button className="button secondary" onClick={()=>input.current?.click()}><Upload size={19}/>Upload image</button></div><p className="fine">JPG, PNG or WebP · up to 8 MB</p>{file&&<button className="button dark" disabled={create.isPending} onClick={()=>create.mutate(undefined)}>Review uploaded list</button>}</div><div className="panel manual-entry"><FileText size={23}/><h3>Or type your list</h3><p className="fine">One item per line. Hungarian works too.</p><textarea aria-label="Shopping list text" value={text} onChange={e=>setText(e.target.value)} rows={6} placeholder={'2 bottles of cola\n1 L milk\n10 eggs\nBread'}/><button className="button secondary wide" disabled={create.isPending||!text.trim()} onClick={()=>{create.mutate('manual')}}>Review my list</button></div></div><Notice>OCR is a placeholder. Uploaded images are not interpreted. You can manually enter and correct every item. The named demo fixture returns a fixed sample list.</Notice>{demo&&<div className="demo-shortcut"><div><strong>Just exploring?</strong><p className="fine">Try our four-item list and see how a complete basket compares.</p></div><button className="button secondary" disabled={create.isPending} onClick={()=>create.mutate('shopping-list')}>Use demo shopping list</button></div>}{create.error&&<ErrorState error={create.error}/>}</div>}
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import {
+  Camera,
+  Upload,
+  ArrowRight,
+  Check,
+  ShoppingBasket,
+} from "lucide-react";
+import { api } from "../../api/client";
+import type { ShoppingList } from "../../types";
+import { ErrorState, Loading } from "../../components/ui";
+export default function Capture({ demo }: { demo: boolean }) {
+  const nav = useNavigate(),
+    qc = useQueryClient();
+  const input = useRef<HTMLInputElement>(null),
+    camera = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null),
+    [preview, setPreview] = useState(""),
+    [text, setText] = useState(
+      () => sessionStorage.getItem("basket-draft") || "",
+    ),
+    [manual, setManual] = useState(false),
+    [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  const create = useMutation({
+    mutationFn: async ({
+      image,
+      example,
+    }: {
+      image?: File;
+      example?: boolean;
+    }) => {
+      if (image) {
+        const form = new FormData();
+        form.append("file", image);
+        return api<ShoppingList>("/shopping-lists/scan", "POST", form);
+      }
+      return api<ShoppingList>(
+        "/shopping-lists",
+        "POST",
+        example ? { fixture: "shopping-list" } : { text },
+      );
+    },
+    onSuccess: (list) => {
+      qc.setQueryData(["list", String(list.id)], list);
+      qc.invalidateQueries({ queryKey: ["lists"] });
+      nav("/shopping/" + list.id + "/review", {
+        state: { warning: list.extraction?.warning },
+      });
+    },
+  });
+  function select(f?: File) {
+    if (!f) return;
+    setError(null);
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
+      f.size > 8 * 1024 * 1024
+    ) {
+      setError(new Error("Choose a JPG, PNG or WebP image smaller than 8 MB."));
+      return;
+    }
+    setFile(f);
+    create.mutate({ image: f });
+  }
+  return (
+    <div className="capture-page">
+      <div className="intro-kicker">
+        <span /> A little less spending. A little more you.
+      </div>
+      <h1>
+        Upload your
+        <br />
+        <em>shopping list.</em>
+      </h1>
+      <p className="intro-description">
+        Take a photo of your list and find the best place to shop near you.
+      </p>
+      <div
+        className="upload-zone consumer-upload"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          if (!create.isPending) select(e.dataTransfer.files[0]);
+        }}
+      >
+        {preview ? (
+          <img
+            className="upload-preview"
+            src={preview}
+            alt="Your shopping list"
+          />
+        ) : (
+          <div className="list-illustration" aria-hidden="true">
+            <ShoppingBasket className="basket-seal" />
+            <div className="paper-line">
+              <Check /> Milk
+            </div>
+            <div className="paper-line">
+              <Check /> Fresh bread
+            </div>
+            <div className="paper-line">
+              <Check /> Something good
+            </div>
+            <span className="paper-caption">Your everyday, sorted.</span>
+          </div>
+        )}
+        {create.isPending ? (
+          <Loading
+            label={
+              file ? "Reading your shopping list…" : "Preparing your basket…"
+            }
+          />
+        ) : (
+          <>
+            <button
+              className="button wide"
+              onClick={() => camera.current?.click()}
+            >
+              <Camera size={20} />
+              Take a photo
+            </button>
+            <button
+              className="button secondary wide"
+              onClick={() => input.current?.click()}
+            >
+              <Upload size={19} />
+              {file ? "Replace image" : "Upload an image"}
+            </button>
+          </>
+        )}
+        <input
+          ref={input}
+          hidden
+          type="file"
+          aria-label="Upload shopping list"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => select(e.target.files?.[0])}
+        />
+        <input
+          ref={camera}
+          hidden
+          type="file"
+          aria-label="Take a photo of your shopping list"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          onChange={(e) => select(e.target.files?.[0])}
+        />
+        <p className="fine">
+          JPG, PNG or WebP · up to 8 MB
+          <span className="desktop-drop"> · or drop it here</span>
+        </p>
+      </div>
+      {(error || create.error) && (
+        <ErrorState
+          error={error || create.error}
+          retry={() =>
+            file ? create.mutate({ image: file }) : create.mutate({})
+          }
+        />
+      )}
+      <button
+        className="text-link manual-toggle"
+        onClick={() => setManual(!manual)}
+      >
+        Type your list instead <ArrowRight size={17} />
+      </button>
+      {manual && (
+        <form
+          className="panel manual-entry"
+          onSubmit={(e) => {
+            e.preventDefault();
+            create.mutate({});
+          }}
+        >
+          <label>
+            Your shopping list
+            <textarea
+              autoFocus
+              aria-label="Shopping list text"
+              rows={5}
+              value={text}
+              placeholder={"2 bottles of cola\n1 L milk\n10 eggs\nBread"}
+              onChange={(e) => {
+                setText(e.target.value);
+                sessionStorage.setItem("basket-draft", e.target.value);
+              }}
+            />
+          </label>
+          <button
+            className="button wide"
+            disabled={!text.trim() || create.isPending}
+          >
+            Review my list
+          </button>
+        </form>
+      )}
+      <div className="capture-bottom">
+        <p>
+          <Check size={16} />
+          No account needed. Just your shopping list.
+        </p>
+        {demo && (
+          <button
+            className="text-link"
+            disabled={create.isPending}
+            onClick={() => create.mutate({ example: true })}
+          >
+            Try an example <ArrowRight size={15} />
+          </button>
+        )}
+      </div>
+      <p className="demo-caption">
+        Demo extraction: example images use a fixed list. Other photos stay
+        editable for manual entry.
+      </p>
+    </div>
+  );
+}

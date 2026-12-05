@@ -1,23 +1,152 @@
-import {useState} from 'react';
-import {NavLink,Routes,Route,Link,Navigate} from 'react-router-dom';
-import {useQuery,useQueryClient} from '@tanstack/react-query';
-import {Home as HomeIcon,ShoppingBasket,ReceiptText,Sparkles,Settings as SettingsIcon,Leaf,LogOut,Bell,Database} from 'lucide-react';
-import {api,ApiError} from './api/client';
-import type {User} from './types';
-import {Loading,ErrorState} from './components/ui';
-import Welcome from './features/auth/Welcome';
-import Onboarding from './features/onboarding/Onboarding';
-import Home from './pages/Home';
-import Capture from './features/shopping-list/Capture';
-import Review from './features/shopping-list/Review';
-import Resolution from './features/shopping-list/Resolution';
-import Comparison from './features/store-comparison/Comparison';
-import Session from './features/shopping-list/Session';
-import Receipts from './features/receipts/Receipts';
-import ReceiptUpload from './features/receipts/ReceiptUpload';
-import ReceiptReview from './features/receipts/ReceiptReview';
-import Twin from './features/digital-twin/Twin';
-import Settings from './pages/Settings';
-import Sources from './pages/Sources';
-export default function App(){const me=useQuery({queryKey:['me'],queryFn:()=>api<User>('/auth/me'),retry:false});if(me.isPending)return <Loading/>;if(me.error&&!(me.error instanceof ApiError&&me.error.status===401))return <ErrorState error={me.error} retry={()=>me.refetch()}/>;if(!me.data)return <Welcome/>;return <Shell user={me.data}/>}
-function Shell({user}:{user:User}){const qc=useQueryClient();const [showNotifications,setShowNotifications]=useState(false);const [error,setError]=useState<unknown>(null);const notes=useQuery({queryKey:['notifications'],queryFn:()=>api<{id:number;sessionId:number;message:string;isRead:boolean}[]>('/notifications')});const nav=[{to:'/',label:'Home',icon:HomeIcon},{to:'/shopping/new',label:'Shopping',icon:ShoppingBasket},{to:'/receipts',label:'Receipts',icon:ReceiptText},{to:'/twin',label:'Digital Twin',icon:Sparkles},{to:'/settings',label:'Settings',icon:SettingsIcon}];const logout=async()=>{try{await api('/auth/logout','POST');qc.clear();window.location.assign('/')}catch(e){setError(e)}};return <div className="app-shell"><aside className="sidebar"><Link to="/" className="brand"><ShoppingBasket size={27}/><span>BasketTwin</span><Leaf size={15}/></Link><nav aria-label="Main navigation">{nav.map(n=><NavLink key={n.to} to={n.to} end={n.to==='/'}><n.icon size={21}/><span>{n.label}</span></NavLink>)}</nav><div className="sidebar-note"><Sparkles size={22}/><h3>Better with every basket.</h3><p>Your choices shape your twin. You’re always in control.</p></div><div className="sidebar-bottom"><NavLink to="/sources"><Database size={17}/>Data transparency</NavLink><button onClick={logout}><LogOut size={17}/>Sign out</button></div></aside><div className="app-main"><header className="topbar"><Link className="mobile-brand" to="/">BasketTwin<Leaf size={16}/></Link><span className="desktop muted">Your everyday shopping companion</span><div className="topbar-right"><span className="demo-chip">{user.demo?'DEMO WORKSPACE':'MOCK AI MODE'}</span><button aria-label="Notifications" className="icon-button notification-button" onClick={()=>setShowNotifications(!showNotifications)}><Bell size={20}/>{notes.data?.some(n=>!n.isRead)&&<i/>}</button><span className="avatar">{user.displayName.charAt(0).toUpperCase()}</span><span className="desktop user-name">{user.displayName}</span></div></header>{showNotifications&&<div className="notifications panel"><h3>Your shopping reminders</h3>{notes.data?.length?notes.data.map(n=><div key={n.id}><Link to={`/receipts/new?sessionId=${n.sessionId}`} onClick={async()=>{setShowNotifications(false);await api(`/notifications/${n.id}/read`,'PATCH');qc.invalidateQueries({queryKey:['notifications']})}}>{n.message}</Link><span className="fine">{n.isRead?'Read':'New'}</span></div>):<p className="muted">You’re all caught up.</p>}</div>}<div className="demo-banner">{user.demo?'Synthetic demo stores, prices & history. ':''}AI extraction is mocked. <Link to="/sources">What’s real?</Link></div><main className="content">{!!error&&<ErrorState error={error}/>}<Routes><Route path="/" element={<Home user={user}/>}/><Route path="/onboarding" element={<Onboarding/>}/><Route path="/shopping/new" element={<Capture demo={user.demo}/>}/><Route path="/shopping/:id/review" element={<Review/>}/><Route path="/shopping/:id/products" element={<Resolution/>}/><Route path="/comparisons/:id" element={<Comparison/>}/><Route path="/sessions/:id" element={<Session/>}/><Route path="/receipts" element={<Receipts/>}/><Route path="/receipts/new" element={<ReceiptUpload demo={user.demo}/>}/><Route path="/receipts/:id" element={<ReceiptReview/>}/><Route path="/twin" element={<Twin/>}/><Route path="/history" element={<Receipts/>}/><Route path="/settings" element={<Settings/>}/><Route path="/sources" element={<Sources admin={user.role==='ADMIN'}/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></main><nav className="mobile-nav" aria-label="Mobile navigation">{nav.map(n=><NavLink key={n.to} to={n.to} end={n.to==='/'}><n.icon size={20}/><span>{n.label}</span></NavLink>)}</nav></div></div>}
+import { useState } from "react";
+import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Menu, ShoppingBasket, ArrowLeft } from "lucide-react";
+import { api, ApiError, refreshCsrf } from "./api/client";
+import type { User } from "./types";
+import { Loading, ErrorState } from "./components/ui";
+import { MapBottomSheet } from "./features/map/MapBottomSheet";
+import Welcome from "./features/auth/Welcome";
+import Capture from "./features/shopping-list/Capture";
+import Review from "./features/shopping-list/Review";
+import Preferences, { Searching } from "./features/shopping-list/Preferences";
+import Comparison from "./features/store-comparison/Comparison";
+import Session from "./features/shopping-list/Session";
+import Receipts from "./features/receipts/Receipts";
+import ReceiptUpload from "./features/receipts/ReceiptUpload";
+import ReceiptReview from "./features/receipts/ReceiptReview";
+import Twin from "./features/digital-twin/Twin";
+import Settings from "./pages/Settings";
+import Sources from "./pages/Sources";
+import History from "./pages/History";
+
+async function identity() {
+  try {
+    return await api<User>("/auth/me");
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 401) throw e;
+    await refreshCsrf();
+    const user = await api<User>("/auth/guest", "POST");
+    await refreshCsrf();
+    return user;
+  }
+}
+export default function App() {
+  const me = useQuery({ queryKey: ["me"], queryFn: identity, retry: false });
+  const [menu, setMenu] = useState(false);
+  const location = useLocation();
+  if (me.error)
+    return (
+      <ErrorState
+        error={new Error("We couldn't connect. Your shopping is still saved.")}
+        retry={() => me.refetch()}
+      />
+    );
+  if (!me.data) return <Loading label="Getting your shopping list ready…" />;
+  const user = me.data;
+  return (
+    <div className="consumer-app">
+      <header className="consumer-header">
+        <Link to="/" className="brand">
+          <ShoppingBasket size={25} />
+          BasketTwin<span className="brand-dot">.</span>
+        </Link>
+        <button
+          className="icon-button"
+          aria-label="Open menu"
+          onClick={() => setMenu(true)}
+        >
+          <Menu />
+        </button>
+      </header>
+      {menu && (
+        <MapBottomSheet
+          title="Make yourself at home"
+          onClose={() => setMenu(false)}
+        >
+          <nav className="drawer-nav" aria-label="Main navigation">
+            {[
+              ["/", "New shopping list"],
+              ["/history", "Shopping history"],
+              ["/receipts", "My receipts"],
+              ["/preferences", "My shopping preferences"],
+              ["/settings", "Settings"],
+              ["/sources", "Help & demo information"],
+              ["/account", "Save your shopping / sign in"],
+            ].map(([to, label]) => (
+              <Link key={to} to={to} onClick={() => setMenu(false)}>
+                {label}
+                <span>↗</span>
+              </Link>
+            ))}
+          </nav>
+          <p className="fine">
+            Your shopping is saved on this browser. Create an account to keep
+            access on other devices.
+          </p>
+        </MapBottomSheet>
+      )}
+      <main
+        className={
+          "consumer-content " +
+          (location.pathname.includes("/results") ||
+          location.pathname.includes("/stores/") ||
+          location.pathname.includes("/comparisons/")
+            ? "results-content"
+            : "")
+        }
+      >
+        <Routes>
+          <Route path="/" element={<Capture demo={user.demo} />} />
+          <Route path="/shopping/new" element={<Navigate to="/" replace />} />
+          <Route path="/shopping/:id/review" element={<Review />} />
+          <Route path="/shopping/:id/products" element={<Preferences />} />
+          <Route path="/shopping/:id/preferences" element={<Preferences />} />
+          <Route path="/shopping/:id/searching" element={<Searching />} />
+          <Route path="/shopping/:listId/results" element={<Comparison />} />
+          <Route
+            path="/shopping/:listId/stores/:storeId"
+            element={<Comparison />}
+          />
+          <Route path="/comparisons/:id" element={<Comparison />} />
+          <Route path="/sessions/:id" element={<Session />} />
+          <Route path="/shopping/session/:id" element={<Session />} />
+          <Route
+            path="/shopping/session/:sessionId/receipt"
+            element={<ReceiptUpload demo={user.demo} />}
+          />
+          <Route path="/receipts" element={<Receipts />} />
+          <Route
+            path="/receipts/new"
+            element={<ReceiptUpload demo={user.demo} />}
+          />
+          <Route path="/receipts/:id" element={<ReceiptReview />} />
+          <Route path="/preferences" element={<Twin />} />
+          <Route path="/twin" element={<Twin />} />
+          <Route path="/history" element={<History />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route
+            path="/sources"
+            element={<Sources admin={user.role === "ADMIN"} />}
+          />
+          <Route
+            path="/account"
+            element={
+              <>
+                <Link className="back-link" to="/">
+                  <ArrowLeft size={18} />
+                  Back to shopping
+                </Link>
+                <Welcome />
+              </>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <footer className="consumer-footer">
+        Made for your everyday.<span>Demo · simulated extraction & prices</span>
+      </footer>
+    </div>
+  );
+}

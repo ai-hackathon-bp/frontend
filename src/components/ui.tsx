@@ -1,7 +1,7 @@
 import { AlertCircle, LoaderCircle, Milk, Egg, Wheat, Wine, ShoppingBasket, Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Coverage } from '../types';
-export function Loading({label='Getting things ready…'}:{label?:string}){return <div className="state"><LoaderCircle className="spin"/><p>{label}</p></div>}
+export function Loading({label='Getting things ready…'}:{label?:string}){return <div className="state" role="status" aria-live="polite"><ShoppingBasket size={32}/><div className="scan-progress"/><p>{label}</p></div>}
 export function ErrorState({error,retry}:{error:unknown;retry?:()=>void}){return <div role="alert" className="error"><AlertCircle size={20}/><span>{error instanceof Error?error.message:'Something went wrong.'}</span>{retry&&<button className="button secondary small" onClick={retry}>Try again</button>}</div>}
 export function Notice({children}:{children:ReactNode}){return <div className="notice"><AlertCircle size={18}/><span>{children}</span></div>}
 export const coverageLabels:Record<Coverage,string>={FULL_MATCH:'Complete priced basket',PARTIAL_OR_UNKNOWN:'Partial · prices unknown',CONFIRMED_MISSING:'Confirmed missing item'};
