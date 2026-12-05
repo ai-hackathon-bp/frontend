@@ -65,6 +65,7 @@ export interface BasketLine {
   product: Product | null;
   alternatives: Product[];
   packages: number;
+  variableWeight?: boolean;
   unitPrice: number | null;
   lineTotal: number | null;
   deposit: number;
@@ -192,6 +193,7 @@ export interface Source {
   enabled: boolean;
   mocked: boolean;
   scope: string;
+  capabilities?: string[];
   sourceUrl: string;
   license: string;
   blocker: string | null;

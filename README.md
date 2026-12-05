@@ -13,3 +13,6 @@ The root now opens list capture directly. Guest shopping is restored on this bro
 
 ## Local AI
 Runtime mode comes from /auth/config. Image scans and matching allow bounded inference time; extraction stays editable. The scripts/verify-local-ai.mjs script exercises actual inference. Normal E2E tests target the explicitly configured mock stack.
+
+## Clipboard and live-data tools
+Paste an image with Ctrl/Cmd+V on shopping capture or receipt upload, or use the Paste button where clipboard permissions are supported. The same JPEG/PNG/WebP validation applies. Live-stack administrators can open `/dev` to run bounded source tests, inspect evidence/jobs and test catalog/scan flows. Run `node scripts/verify-live-data.mjs` against the live stack after a successful GVH refresh; administrator credentials come from the ignored sibling database/.env. This smoke checks transport and price provenance, not OCR accuracy. See [live-data setup](https://github.com/ai-hackathon-bp/database/blob/main/docs/LIVE_DATA.md).

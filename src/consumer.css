@@ -888,3 +888,19 @@ input[type="range"] {
   border: 0;
   border-radius: 8px;
 }
+
+/* Administrator workbench */
+.dev-page { max-width: 1150px; margin: auto; }
+.dev-page > .panel { margin: 20px 0; }
+.dev-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; }
+.dev-metrics strong { display: block; font-size: 1.8rem; }
+.dev-metrics span { text-transform: capitalize; color: var(--muted); }
+.dev-table { overflow-x: auto; }
+.dev-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+.dev-table th,.dev-table td { padding: 12px 8px; border-bottom: 1px solid #e6e8df; vertical-align: top; min-width: 140px; }
+.dev-table td:first-child { min-width: 230px; }
+.dev-table small { display: block; margin-top: 5px; }
+.dev-json { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto; background: #f2f4ed; padding: 16px; }
+.dev-page details { padding: 12px 0; border-bottom: 1px solid #e6e8df; }
+.dev-page .actions { margin: 14px 0; }
+.image-paste { margin-top: 14px; }

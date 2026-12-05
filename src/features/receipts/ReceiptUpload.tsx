@@ -10,6 +10,7 @@ import { ReceiptText, Upload, Camera } from "lucide-react";
 import { api } from "../../api/client";
 import type { Receipt } from "../../types";
 import { PageTitle, Notice, ErrorState } from "../../components/ui";
+import ImagePaste, { imageError } from "../../components/ImagePaste";
 export default function ReceiptUpload({
   demo,
   localAi = false,
@@ -22,6 +23,7 @@ export default function ReceiptUpload({
   const input = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const [inputError, setInputError] = useState("");
   const nav = useNavigate();
   const qc = useQueryClient();
   const scan = useMutation({
@@ -46,6 +48,14 @@ export default function ReceiptUpload({
       });
     },
   });
+  function select(incoming: File[], append = false) {
+    if (scan.isPending) return;
+    const invalid = incoming.map(imageError).find(Boolean);
+    if (invalid) { setInputError(invalid); return; }
+    if ((append ? files.length : 0) + incoming.length > 10) { setInputError("Add up to 10 receipt images at a time."); return; }
+    setInputError("");
+    setFiles(previous => append ? [...previous, ...incoming] : incoming);
+  }
   return (
     <div className="narrow">
       <PageTitle
@@ -77,7 +87,7 @@ export default function ReceiptUpload({
           multiple
           accept="image/jpeg,image/png,image/webp"
           aria-label="Upload receipt images"
-          onChange={(e) => setFiles(Array.from(e.target.files || []))}
+          onChange={(e) => select(Array.from(e.target.files || []))}
         />
         <input
           ref={camera}
@@ -85,7 +95,7 @@ export default function ReceiptUpload({
           type="file"
           accept="image/*"
           capture="environment"
-          onChange={(e) => setFiles(Array.from(e.target.files || []))}
+          onChange={(e) => select(Array.from(e.target.files || []))}
         />
         <div className="actions">
           <button className="button" onClick={() => camera.current?.click()}>
@@ -100,9 +110,11 @@ export default function ReceiptUpload({
             Upload a receipt
           </button>
         </div>
+        <ImagePaste multiple disabled={scan.isPending} onImages={images => select(images, true)} />
+        {inputError && <p role="alert" className="error">{inputError}</p>}
         {files.map((f, i) => (
           <p key={i} className="fine">
-            {f.name}
+            {f.name} <button type="button" className="text-link" disabled={scan.isPending} onClick={() => setFiles(current => current.filter((_, index) => index !== i))}>Remove image {i + 1}</button>
           </p>
         ))}
         {files.length > 0 && (

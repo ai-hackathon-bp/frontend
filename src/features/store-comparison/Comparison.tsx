@@ -128,7 +128,7 @@ export default function Comparison() {
               </span>
             </div>
           )}
-          <span className="fine">Demo prices · stock may vary</span>
+          <span className="fine">{c.baskets.some(b => !b.store.synthetic) ? "Source prices · stock not verified" : "Demo prices · stock may vary"}</span>
         </div>
       ) : (
         <Notice>
@@ -273,7 +273,7 @@ export function BasketDetails({
               </strong>
             </div>
             <p className="fine">
-              {l.packages || "?"} package(s) × {money(l.unitPrice)}
+              {l.packages || "?"} {l.variableWeight ? l.product?.packageUnit.toLowerCase() : "package(s)"} × {money(l.unitPrice)}
               {l.deposit > 0 ? ` + ${money(l.deposit)} deposit` : ""} ·{" "}
               {l.priceStatus.toLowerCase()}
             </p>
@@ -299,7 +299,7 @@ export function BasketDetails({
               <p>{l.explanation}</p>
               <p className="fine">
                 Match confidence: {Math.round(l.matchConfidence * 100)}%
-                (heuristic). Source: {l.source || "none"} · observed{" "}
+                (heuristic). Source: {l.sourceUrl?.startsWith("https://") ? <a href={l.sourceUrl} target="_blank" rel="noreferrer">{l.source}</a> : l.source || "none"} · observed{" "}
                 {date(l.observedAt)} · valid until {date(l.validUntil)}.
               </p>
               <p className="fine">

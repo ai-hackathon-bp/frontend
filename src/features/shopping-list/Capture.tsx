@@ -11,6 +11,7 @@ import {
 import { api } from "../../api/client";
 import type { ShoppingList } from "../../types";
 import { ErrorState, Loading } from "../../components/ui";
+import ImagePaste, { imageError } from "../../components/ImagePaste";
 export default function Capture({
   demo,
   localAi = false,
@@ -63,15 +64,10 @@ export default function Capture({
     },
   });
   function select(f?: File) {
-    if (!f) return;
+    if (!f || create.isPending) return;
     setError(null);
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
-      f.size > 8 * 1024 * 1024
-    ) {
-      setError(new Error("Choose a JPG, PNG or WebP image smaller than 8 MB."));
-      return;
-    }
+    const invalid = imageError(f);
+    if (invalid) { setError(new Error(invalid)); return; }
     setFile(f);
     create.mutate({ image: f });
   }
@@ -158,6 +154,7 @@ export default function Capture({
           capture="environment"
           onChange={(e) => select(e.target.files?.[0])}
         />
+        <ImagePaste disabled={create.isPending} onImages={images => select(images[0])} />
         <p className="fine">
           JPG, PNG or WebP · up to 8 MB
           <span className="desktop-drop"> · or drop it here</span>

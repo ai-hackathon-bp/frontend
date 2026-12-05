@@ -19,6 +19,7 @@ import Twin from "./features/digital-twin/Twin";
 import Settings from "./pages/Settings";
 import Sources from "./pages/Sources";
 import History from "./pages/History";
+import Developer from "./pages/Developer";
 
 async function identity() {
   try {
@@ -35,7 +36,7 @@ export default function App() {
   const config = useQuery({
     queryKey: ["config"],
     queryFn: () =>
-      api<{ aiProvider: string; demoEnabled: boolean }>("/auth/config"),
+      api<{ aiProvider: string; demoEnabled: boolean; catalogMode: string; devTools: boolean }>("/auth/config"),
   });
   const localAi = config.data?.aiProvider === "ollama";
   const me = useQuery({ queryKey: ["me"], queryFn: identity, retry: false });
@@ -79,6 +80,7 @@ export default function App() {
               ["/settings", "Settings"],
               ["/sources", "Help & demo information"],
               ["/account", "Save your shopping / sign in"],
+              ...(config.data?.devTools && user.role === "ADMIN" ? [["/dev", "Developer tools"]] : []),
             ].map(([to, label]) => (
               <Link key={to} to={to} onClick={() => setMenu(false)}>
                 {label}
@@ -133,10 +135,11 @@ export default function App() {
           <Route path="/preferences" element={<Twin />} />
           <Route path="/twin" element={<Twin />} />
           <Route path="/history" element={<History />} />
+          <Route path="/dev" element={<Developer admin={user.role === "ADMIN"} aiProvider={config.data?.aiProvider || "unknown"} />} />
           <Route path="/settings" element={<Settings />} />
           <Route
             path="/sources"
-            element={<Sources admin={user.role === "ADMIN"} />}
+            element={<Sources admin={user.role === "ADMIN"} localAi={localAi} live={config.data?.catalogMode === "live"} />}
           />
           <Route
             path="/account"
@@ -159,7 +162,7 @@ export default function App() {
           {localAi
             ? "Local AI · review every result"
             : "Demo · simulated extraction"}
-          {config.data?.demoEnabled ? " · synthetic prices" : ""}
+          {config.data?.catalogMode === "live" ? " · real price observations" : config.data?.demoEnabled ? " · synthetic prices" : ""}
         </span>
       </footer>
     </div>
