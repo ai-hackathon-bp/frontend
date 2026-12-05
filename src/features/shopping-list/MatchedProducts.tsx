@@ -54,9 +54,9 @@ export default function MatchedProducts() {
       <p className="journey-step">02 / YOUR PRODUCTS</p>
       <PageTitle
         eyebrow="A MATCH FOR YOUR SHOP"
-        title="Your preferred products"
+        title="Suggested for your list"
       >
-        Review your usual products and choose whether each shop may offer a similar alternative.
+        We picked a product for each item. Keep these suggestions or choose an alternative below.
       </PageTitle>
       {q.data.items.map((item, index) => (
         <article className="panel matched-product" key={item.id}>
@@ -83,9 +83,7 @@ export default function MatchedProducts() {
                   </span>
                 )}
                 <ProductOffer product={item.product} />
-                <p className="fine">{item.explanation}</p>
-                <label className="substitution-toggle"><input type="checkbox" checked={item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)} disabled={policy.isPending} onChange={e=>policy.mutate({itemId:item.id!,allowed:e.target.checked})}/> Allow similar alternatives at each store</label>
-                <p className="fine">{(item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)) ? "Your preferred product stays the first choice." : "Exact product required. Other products will not fill this item."}</p>
+                <p className="fine">{["CLOUD_AI_GUESS", "LOCAL_AI_GUESS", "CATALOG"].includes(item.matchType || "") ? "Suggested for this item. You can change it below." : item.explanation}</p>
               </>
             ) : (
               <>
@@ -101,7 +99,7 @@ export default function MatchedProducts() {
             {item.alternatives?.filter((p) => p.id !== item.productId).length >
               0 && (
               <details>
-                <summary>Other priced choices</summary>
+                <summary>Choose another product</summary>
                 {item.alternatives
                   .filter((p) => p.id !== item.productId)
                   .map((p) => (
@@ -119,6 +117,7 @@ export default function MatchedProducts() {
                   ))}
               </details>
             )}
+            {item.product && <details><summary>Matching preferences</summary><label className="substitution-toggle"><input type="checkbox" checked={item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)} disabled={policy.isPending} onChange={e=>policy.mutate({itemId:item.id!,allowed:e.target.checked})}/> Allow similar products at each store</label><p className="fine">Your dietary requirements and requested product type always apply.</p></details>}
           </div>
         </article>
       ))}
@@ -132,7 +131,7 @@ export default function MatchedProducts() {
         </Link>
       </div>
       <p className="fine">
-        Starting prices may be online or chain-wide. Each nearby store gets its own compatible basket; estimated prices are marked with ~.
+        We compare nearby shops next. A ~ price is a planning estimate; the final price and availability may differ.
       </p>
     </div>
   );

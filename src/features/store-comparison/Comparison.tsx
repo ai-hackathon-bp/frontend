@@ -133,7 +133,7 @@ export default function Comparison() {
         </div>
       ) : (
         <Notice>
-          {c.baskets.some(b=>b.total != null) ? "Complete baskets include estimated prices. Review the ~ totals and ranges before choosing a store." : "No complete baskets yet. Partial matches are shown below. Try a wider area or more stores."}
+          {c.baskets.some(b=>b.total != null) ? "Your list is covered with suggested products. Prices marked ~ are estimates; check availability at the shop." : "Some items still need a product or price. You can review suggestions or compare the priced part of your list."}
         </Notice>
       )}
       <div className="comparison-toolbar">
@@ -196,8 +196,8 @@ export default function Comparison() {
         </Empty>
       )}
       <p className="fine comparison-footnote">
-        Complete pricing does not guarantee shelf stock. Deposits included;
-        conditional offers excluded.
+        Prices marked ~ are estimates. Check final prices and availability at the shop.
+        {c.baskets.some(b => b.depositUnconfirmed) ? " Some return deposits are not yet known and may be added." : " Known deposits included."}
       </p>
       {detail && basket && (
         <MapBottomSheet
@@ -272,7 +272,8 @@ export function BasketDetails({
                 {l.priceStatus === "ESTIMATED" ? "~" : ""}{l.lineTotal == null ? "Unknown" : money(l.lineTotal)}
               </strong>
             </div>
-            {l.preferredProduct && l.matchType !== "EXACT_PRODUCT" && <p className="fine">Your usual choice: {l.preferredProduct.name}. This store offers {l.product?.name || "no priced compatible alternative"}.</p>}
+            {l.preferredProduct && l.matchType !== "EXACT_PRODUCT" && <p className="fine">Your usual choice: {l.preferredProduct.name}. Suggested option: {l.product?.name || "no priced compatible alternative"}.</p>}
+            {l.assortmentUnconfirmed && <p className="notice">Suggested for your list · availability at this shop is unconfirmed.</p>}
             {l.product && l.matchType !== "EXACT_PRODUCT" && <div className="actions"><button className="button secondary small" disabled={disabled || l.accepted} onClick={()=>onSelect(l.itemId,l.product!.id)}>{l.accepted ? "Alternative accepted" : "Accept this alternative"}</button><button className="text-link" disabled={disabled} onClick={()=>onReject?.(l.itemId,l.product!.id)}>Reject and recalculate</button></div>}
             <p className="fine">
               {l.packages || "?"} {l.variableWeight ? l.product?.packageUnit.toLowerCase() : "package(s)"} × {money(l.unitPrice)}
@@ -300,10 +301,10 @@ export function BasketDetails({
               <summary>Why this product & price?</summary>
               <p>{l.explanation}</p>
               <p className="fine">
-                Compatibility: {l.compatibilityScore ?? 0}/100. Price evidence: {Math.round((l.priceConfidence ?? 0) * 100)}% reliability. Source: {l.sourceUrl?.startsWith("https://") ? <a href={l.sourceUrl} target="_blank" rel="noreferrer">{l.source}</a> : l.source || "none"} · observed{" "}
+                Compatibility: {l.compatibilityScore ?? 0}/100. Price evidence score: {Math.round((l.priceConfidence ?? 0) * 100)}/100 (heuristic). Source: {l.sourceUrl?.startsWith("https://") ? <a href={l.sourceUrl} target="_blank" rel="noreferrer">{l.source}</a> : l.source || "none"} · observed{" "}
                 {date(l.observedAt)} · valid until {date(l.validUntil)}.
               </p>
-              {l.priceStatus === "ESTIMATED" && <p className="fine">Estimated from {l.estimateMethod?.toLowerCase().replaceAll("_"," ")} · {l.evidenceIds?.length ?? 0} observations. Range: {money(l.priceLow)}–{money(l.priceHigh)}. This is not a verified store price.</p>}
+              {l.priceStatus === "ESTIMATED" && <p className="fine">{l.planningEstimate ? `Planning estimate from ${l.referenceOfferKeys?.length ?? 0} retailer price references, adjusted where comparable shop prices exist.` : `Estimated from ${l.estimateMethod?.toLowerCase().replaceAll("_"," ")} · ${l.evidenceIds?.length ?? 0} observations.`} Range: {money(l.priceLow)}–{money(l.priceHigh)}. This is not a verified store price.{l.depositUnconfirmed ? " Return deposit is unknown and may be added." : ""}</p>}
               <p className="fine">
                 Availability: {l.availability.toLowerCase()}.{" "}
                 {l.synthetic ? "Synthetic observation." : ""}
@@ -319,7 +320,7 @@ export function BasketDetails({
         <strong>{basket.estimatedPriceItems ? "~" : ""}{money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}</strong>
       </div>
       <p className="fine">
-        Includes {money(basket.depositTotal)} in deposits. Verified subtotal: {money(basket.verifiedSubtotal ?? basket.confirmedSubtotal)}. Estimated subtotal: {money(basket.estimatedSubtotal ?? 0)}. {basket.priceFreshness}.
+        Includes {money(basket.depositTotal)} in known deposits.{basket.depositUnconfirmed ? " Additional return deposits may apply." : ""} Verified subtotal: {money(basket.verifiedSubtotal ?? basket.confirmedSubtotal)}. Estimated subtotal: {money(basket.estimatedSubtotal ?? 0)}. {basket.priceFreshness}.
       </p>
     </>
   );

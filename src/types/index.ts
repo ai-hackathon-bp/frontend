@@ -67,6 +67,11 @@ export type Coverage =
   | "PARTIAL_OR_UNKNOWN"
   | "CONFIRMED_MISSING";
 export interface BasketLine {
+  planningEstimate?: boolean;
+  assortmentUnconfirmed?: boolean;
+  depositUnconfirmed?: boolean;
+  referenceOfferKeys?: string[];
+  chainPriceFactor?: number | null;
   preferredProduct?: Product | null;
   matchType?: string;
   compatibilityScore?: number;
@@ -100,6 +105,9 @@ export interface BasketLine {
   matchConfidence: number;
 }
 export interface Basket {
+  planningEstimateItems?: number;
+  assortmentUnconfirmedItems?: number;
+  depositUnconfirmed?: boolean;
   complete?: boolean;
   exactMatches?: number;
   substituteMatches?: number;

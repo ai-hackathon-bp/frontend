@@ -409,7 +409,7 @@ export function Searching() {
           <p>Checking prices and basket coverage…</p>
         </div>
       )}
-      <p className="fine">Real basket calculations · synthetic demo prices</p>
+      <p className="fine">Comparing prices and clearly marked estimates</p>
       <Link
         className="button secondary"
         to={"/shopping/" + id + "/preferences"}

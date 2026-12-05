@@ -216,7 +216,7 @@ export default function App() {
               ? "Local AI · review every result"
               : "Demo · simulated extraction"}
           {config.data?.catalogMode === "live"
-            ? " · real price observations"
+            ? " · source prices and marked estimates"
             : config.data?.demoEnabled
               ? " · synthetic prices"
               : ""}

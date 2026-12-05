@@ -50,6 +50,7 @@ export function StoreResultCard({
         </div>
       </div>
       <CoverageBadge coverage={basket.coverage} />
+      {!!basket.assortmentUnconfirmedItems && <p className="fine">{basket.assortmentUnconfirmedItems} suggested items · availability to check</p>}
       <p className="fine">{basket.exactMatches ?? 0} exact · {basket.substituteMatches ?? 0} alternatives · {basket.estimatedPriceItems ?? 0} estimates · {basket.missingItems ?? basket.unmatchedItems} missing</p>
       {!!basket.estimatedPriceItems && basket.priceLow != null && <p className="fine">Expected range {money(basket.priceLow)}–{money(basket.priceHigh)}</p>}
       <div className="store-meta">
@@ -58,7 +59,7 @@ export function StoreResultCard({
           {basket.store.distanceKm.toFixed(1)} km straight-line
         </span>
         <span>
-          {basket.store.synthetic ? "Synthetic fixture" : "Source observations"}
+          {basket.store.synthetic ? "Synthetic fixture" : basket.planningEstimateItems ? "Observed + estimated prices" : "Source observations"}
         </span>
       </div>
       {basket.savings != null && basket.savings > 0 && (

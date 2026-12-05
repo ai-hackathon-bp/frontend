@@ -51,6 +51,7 @@ export function StoreMarkerPopup({
       </p>
       <CoverageBadge coverage={basket.coverage} />
       <p>Stock not verified.</p>
+      {!!basket.assortmentUnconfirmedItems && <p>Includes suggested products with unconfirmed shop availability.</p>}
       <button className="button small" onClick={onDetails}>
         View basket
       </button>
