@@ -63,6 +63,31 @@ function mount() {
   );
 }
 describe("Shopping list review", () => {
+  it("retries matching with the saved version after a model outage", async () => {
+    let attempts = 0;
+    vi.mocked(api).mockImplementation(async (path, method, body) => {
+      if (path.startsWith("/products")) return [] as never;
+      if (method === "PATCH")
+        return {
+          ...list,
+          version: (body as { version: number }).version + 1,
+        } as never;
+      if (path.endsWith("/resolve-products") && attempts++ === 0)
+        throw new Error("The local AI could not finish");
+      return { ...list, version: 5 } as never;
+    });
+    mount();
+    fireEvent.click(screen.getByText("Continue"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("local AI");
+    fireEvent.click(screen.getByText("Continue"));
+    await waitFor(() =>
+      expect(
+        vi.mocked(api).mock.calls.filter((c) => c[1] === "PATCH"),
+      ).toHaveLength(2),
+    );
+    const patches = vi.mocked(api).mock.calls.filter((c) => c[1] === "PATCH");
+    expect((patches[1][2] as { version: number }).version).toBe(3);
+  });
   it("persists edited quantities and names with an optimistic version", async () => {
     vi.mocked(api).mockImplementation(
       async (path) =>

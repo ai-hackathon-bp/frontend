@@ -28,7 +28,11 @@ export async function api<T>(
     r = await fetch("/api/v1" + path, {
       method,
       credentials: "include",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(
+        path.endsWith("/scan") || path.endsWith("/resolve-products")
+          ? 200000
+          : 20000,
+      ),
       headers: {
         ...(method === "GET" ? {} : { "X-CSRF-TOKEN": csrfToken }),
         ...(body && !form ? { "Content-Type": "application/json" } : {}),

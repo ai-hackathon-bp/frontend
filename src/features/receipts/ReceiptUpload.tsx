@@ -10,7 +10,13 @@ import { ReceiptText, Upload, Camera } from "lucide-react";
 import { api } from "../../api/client";
 import type { Receipt } from "../../types";
 import { PageTitle, Notice, ErrorState } from "../../components/ui";
-export default function ReceiptUpload({ demo }: { demo: boolean }) {
+export default function ReceiptUpload({
+  demo,
+  localAi = false,
+}: {
+  demo: boolean;
+  localAi?: boolean;
+}) {
   const [params] = useSearchParams();
   const { sessionId } = useParams();
   const input = useRef<HTMLInputElement>(null);
@@ -113,9 +119,9 @@ export default function ReceiptUpload({ demo }: { demo: boolean }) {
         </p>
       </div>
       <Notice>
-        Receipt extraction is mocked. Arbitrary images are not interpreted;
-        you’ll enter their details manually. Named fixtures produce clearly
-        marked sample purchases.
+        {localAi
+          ? "Receipt photos are read locally on this computer. Processing may take up to 3 minutes per image. Check all amounts and choose matching catalog products before confirming. Demo buttons create synthetic purchases."
+          : "Receipt extraction is mocked. Arbitrary images are not interpreted; enter their details manually. Demo buttons create synthetic purchases."}
       </Notice>
       <button
         className="text-link"
@@ -155,6 +161,11 @@ export default function ReceiptUpload({ demo }: { demo: boolean }) {
       <Link className="text-link skip-receipt" to="/">
         Skip for now
       </Link>
+      {scan.isPending && (
+        <p role="status">
+          Reading your receipt locally. Please keep this page open…
+        </p>
+      )}
       {scan.error && <ErrorState error={scan.error} />}
     </div>
   );

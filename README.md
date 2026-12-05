@@ -10,3 +10,6 @@ Checks: `npm test`, `npm run build`. With the stack running, install Chromium wi
 
 ## Mobile shopping journey
 The root now opens list capture directly. Guest shopping is restored on this browser; registration is optional and upgrades the guest without losing data. See docs/handoffs/2026-12-05-mobile-journey.md for routes, tests and limitations.
+
+## Local AI
+Runtime mode comes from /auth/config. Image scans and matching allow bounded inference time; extraction stays editable. The scripts/verify-local-ai.mjs script exercises actual inference. Normal E2E tests target the explicitly configured mock stack.

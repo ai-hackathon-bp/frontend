@@ -32,6 +32,12 @@ async function identity() {
   }
 }
 export default function App() {
+  const config = useQuery({
+    queryKey: ["config"],
+    queryFn: () =>
+      api<{ aiProvider: string; demoEnabled: boolean }>("/auth/config"),
+  });
+  const localAi = config.data?.aiProvider === "ollama";
   const me = useQuery({ queryKey: ["me"], queryFn: identity, retry: false });
   const [menu, setMenu] = useState(false);
   const location = useLocation();
@@ -97,7 +103,10 @@ export default function App() {
         }
       >
         <Routes>
-          <Route path="/" element={<Capture demo={user.demo} />} />
+          <Route
+            path="/"
+            element={<Capture demo={user.demo} localAi={localAi} />}
+          />
           <Route path="/shopping/new" element={<Navigate to="/" replace />} />
           <Route path="/shopping/:id/review" element={<Review />} />
           <Route path="/shopping/:id/products" element={<Preferences />} />
@@ -113,12 +122,12 @@ export default function App() {
           <Route path="/shopping/session/:id" element={<Session />} />
           <Route
             path="/shopping/session/:sessionId/receipt"
-            element={<ReceiptUpload demo={user.demo} />}
+            element={<ReceiptUpload demo={user.demo} localAi={localAi} />}
           />
           <Route path="/receipts" element={<Receipts />} />
           <Route
             path="/receipts/new"
-            element={<ReceiptUpload demo={user.demo} />}
+            element={<ReceiptUpload demo={user.demo} localAi={localAi} />}
           />
           <Route path="/receipts/:id" element={<ReceiptReview />} />
           <Route path="/preferences" element={<Twin />} />
@@ -145,7 +154,13 @@ export default function App() {
         </Routes>
       </main>
       <footer className="consumer-footer">
-        Made for your everyday.<span>Demo · simulated extraction & prices</span>
+        Made for your everyday.
+        <span>
+          {localAi
+            ? "Local AI · review every result"
+            : "Demo · simulated extraction"}
+          {config.data?.demoEnabled ? " · synthetic prices" : ""}
+        </span>
       </footer>
     </div>
   );

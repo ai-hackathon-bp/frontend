@@ -11,7 +11,13 @@ import {
 import { api } from "../../api/client";
 import type { ShoppingList } from "../../types";
 import { ErrorState, Loading } from "../../components/ui";
-export default function Capture({ demo }: { demo: boolean }) {
+export default function Capture({
+  demo,
+  localAi = false,
+}: {
+  demo: boolean;
+  localAi?: boolean;
+}) {
   const nav = useNavigate(),
     qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null),
@@ -217,8 +223,9 @@ export default function Capture({ demo }: { demo: boolean }) {
         )}
       </div>
       <p className="demo-caption">
-        Demo extraction: example images use a fixed list. Other photos stay
-        editable for manual entry.
+        {localAi
+          ? "Photos are read by AI on this computer. The first scan may take up to 3 minutes; review every result. The example button uses a fixed sample."
+          : "Demo extraction: example images use a fixed list. Other photos stay editable for manual entry."}
       </p>
     </div>
   );

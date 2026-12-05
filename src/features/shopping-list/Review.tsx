@@ -38,7 +38,8 @@ export default function Review() {
   );
 }
 export function Editor({ list }: { list: ShoppingList }) {
-  const draftKey = "basket-review-" + list.id + "-" + list.version;
+  const [version, setVersion] = useState(list.version);
+  const draftKey = "basket-review-" + list.id + "-" + version;
   const [items, setItems] = useState<ListItem[]>(() => {
     try {
       return (
@@ -56,11 +57,14 @@ export function Editor({ list }: { list: ShoppingList }) {
   const location = useLocation();
   const save = useMutation({
     mutationFn: async () => {
-      await api<ShoppingList>(
+      const saved = await api<ShoppingList>(
         `/shopping-lists/${list.id}`,
         "PATCH",
-        editBody(list, items),
+        editBody({ ...list, version }, items),
       );
+      sessionStorage.removeItem(draftKey);
+      setVersion(saved.version);
+      setItems(saved.items);
       return api<ShoppingList>(
         `/shopping-lists/${list.id}/resolve-products`,
         "POST",
@@ -84,7 +88,9 @@ export function Editor({ list }: { list: ShoppingList }) {
       <PageTitle eyebrow="A QUICK DOUBLE-CHECK" title="Your shopping basket">
         Check your items before we find the best prices.
       </PageTitle>
-      {location.state?.warning && <Notice>{location.state.warning}</Notice>}
+      {(list.extraction?.warning || location.state?.warning) && (
+        <Notice>{list.extraction?.warning || location.state.warning}</Notice>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
