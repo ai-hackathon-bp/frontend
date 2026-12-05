@@ -14,3 +14,7 @@
 ## Publication attempt
 
 Normal `git push origin HEAD:main` was attempted for all three repositories and rejected with HTTP 403: permission denied to AdyStudios. GitHub API confirms READ repository access, despite the account being an active organization member. No remote branch was changed and no force push was attempted. Grant this GitHub account repository Write access (or authenticate an account that already has it), then run `git push origin main` from each checkout. Local main contains the reviewed integration commits. GitHub Actions cannot run until publication succeeds.
+
+## Publication completed
+
+2026-12-05: GitHub now reports ADMIN access for the authenticated account. Retried `git push origin main` successfully for all three repositories. Verified this repository's remote main at `095667a0151746c55a322ea44710a4f37761c3f8`, matching local main. The previous access blocker is resolved. GitHub Actions started; their results were pending at this publication checkpoint.
