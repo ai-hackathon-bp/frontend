@@ -31,6 +31,7 @@ async function call(c, path, method = "GET", data, multipart) {
   );
   return result;
 }
+const normalizedName = p => p.name.normalize("NFD").replace(/\p{M}/gu, "");
 async function find(c, query, predicate) {
   for (let page = 0; page < 100; page++) {
     const rows = await call(
@@ -102,7 +103,7 @@ try {
             p.categoryId === "cola" &&
             /pepsi/i.test(p.name) &&
             ["L", "ML"].includes(p.packageUnit) &&
-            /zero|max/i.test(p.name) &&
+            /zero|max/i.test(normalizedName(p)) &&
             !/cherry|lime/i.test(p.name),
         )
       : await find(
@@ -112,7 +113,7 @@ try {
             p.categoryId === "cola" &&
             /coca.cola/i.test(p.name) &&
             ["L", "ML"].includes(p.packageUnit) &&
-            !/zero|light|vanilla|cherry/i.test(p.name),
+            !/zero|light|vanilla|cherry/i.test(normalizedName(p)),
         );
     const receipts = [];
     const page = await c.newPage();
@@ -239,7 +240,7 @@ try {
     console.log(JSON.stringify({ step: "learned-and-matched", ...entry }));
     if (contexts.length === 1) {
       const explicit = await match(c, "Coca-Cola Zero");
-      assert.match(explicit.items[0].product.name, /zero/i);
+      assert.match(normalizedName(explicit.items[0].product), /zero/i);
       report.explicitZeroOverridesHistory = true;
       const comparison = await call(
         c,
@@ -248,11 +249,11 @@ try {
         { latitude: 47.4979, longitude: 19.0402, radius: 5 },
       );
       for (const basket of comparison.baskets)
-        if (basket.coverage !== "FULL_MATCH") assert.equal(basket.total, null);
+        if (!["FULL_MATCH", "ESTIMATED_COMPLETE"].includes(basket.coverage)) assert.equal(basket.total, null);
       report.comparison = {
         stores: comparison.baskets.length,
-        complete: comparison.baskets.filter((b) => b.coverage === "FULL_MATCH")
-          .length,
+        verifiedComplete: comparison.baskets.filter((b) => b.coverage === "FULL_MATCH").length,
+        estimatedComplete: comparison.baskets.filter((b) => b.coverage === "ESTIMATED_COMPLETE").length,
         incompleteTotalsRemainUnknown: true,
       };
       await page.goto("/profile");
@@ -284,13 +285,13 @@ try {
   assert.equal(forbidden.status(), 404);
   report.ownerIsolation = true;
   if (process.env.RESTART_BACKEND === "1") {
-    execFileSync("docker", ["restart", "baskettwin-backend-1"], {
+    execFileSync("docker", ["restart", process.env.BACKEND_CONTAINER || "baskettwin-backend-1"], {
       stdio: "ignore",
     });
     const deadline = Date.now() + 120000;
     while (Date.now() < deadline) {
       const response = await fetch(
-        "http://localhost:8081/actuator/health",
+        process.env.BACKEND_HEALTH_URL || "http://localhost:8081/actuator/health",
       ).catch(() => null);
       if (response?.ok) break;
       await new Promise((resolve) => setTimeout(resolve, 2000));

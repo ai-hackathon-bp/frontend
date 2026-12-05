@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -10,7 +11,9 @@ import {
 } from "../../components/ui";
 import { ProductOffer } from "../../components/ProductOffer";
 import { editBody } from "./Review";
+type Choice = { itemId: number; product: Product; refresh?: boolean };
 export default function MatchedProducts() {
+  const pendingSave = useRef<Choice | undefined>(undefined);
   const { id } = useParams(),
     qc = useQueryClient();
   const q = useQuery({
@@ -18,24 +21,25 @@ export default function MatchedProducts() {
     queryFn: () => api<ShoppingList>(`/shopping-lists/${id}`),
   });
   const change = useMutation({
-    mutationFn: async ({
-      index,
-      product,
-    }: {
-      index: number;
-      product: Product;
-    }) => {
-      const list = q.data!;
-      await api(
-        `/shopping-lists/${id}`,
-        "PATCH",
-        editBody(
-          list,
-          list.items.map((item, i) =>
-            i === index ? { ...item, productId: product.id } : item,
-          ),
-        ),
-      );
+    mutationFn: async (choice: Choice | undefined) => {
+      if (choice) {
+        pendingSave.current = choice;
+        const list = choice.refresh
+          ? await api<ShoppingList>(`/shopping-lists/${id}`)
+          : q.data!;
+        if (!list.items.some(item => item.id === choice.itemId))
+          throw new Error("This item changed. Reload your list and choose a product again.");
+        const saved = await api<ShoppingList>(
+          `/shopping-lists/${id}`,
+          "PATCH",
+          editBody(list, list.items.map(item =>
+            item.id === choice.itemId ? { ...item, productId: choice.product.id } : item,
+          )),
+        );
+        // Saving advances the version even if the following model request fails.
+        qc.setQueryData(["list", id], saved);
+        pendingSave.current = undefined;
+      }
       return api<ShoppingList>(
         `/shopping-lists/${id}/resolve-products`,
         "POST",
@@ -58,7 +62,7 @@ export default function MatchedProducts() {
       >
         We picked a product for each item. Keep these suggestions or choose an alternative below.
       </PageTitle>
-      {q.data.items.map((item, index) => (
+      {q.data.items.map((item) => (
         <article className="panel matched-product" key={item.id}>
           <ProductIcon category={item.categoryId} />
           <div className="grow">
@@ -108,8 +112,8 @@ export default function MatchedProducts() {
                       <ProductOffer product={p} />
                       <button
                         className="button secondary small"
-                        disabled={change.isPending}
-                        onClick={() => change.mutate({ index, product: p })}
+                        disabled={change.isPending || policy.isPending}
+                        onClick={() => change.mutate({ itemId: item.id!, product: p })}
                       >
                         Choose this product
                       </button>
@@ -117,11 +121,12 @@ export default function MatchedProducts() {
                   ))}
               </details>
             )}
-            {item.product && <details><summary>Matching preferences</summary><label className="substitution-toggle"><input type="checkbox" checked={item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)} disabled={policy.isPending} onChange={e=>policy.mutate({itemId:item.id!,allowed:e.target.checked})}/> Allow similar products at each store</label><p className="fine">Your dietary requirements and requested product type always apply.</p></details>}
+            {item.product && <details><summary>Matching preferences</summary><label className="substitution-toggle"><input type="checkbox" checked={item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)} disabled={policy.isPending || change.isPending} onChange={e=>policy.mutate({itemId:item.id!,allowed:e.target.checked})}/> Allow similar products at each store</label><p className="fine">Your dietary requirements and requested product type always apply.</p></details>}
           </div>
         </article>
       ))}
-      {(change.error || policy.error) && <ErrorState error={change.error || policy.error} />}
+      {change.error && <ErrorState error={change.error} retry={() => change.mutate(pendingSave.current ? { ...pendingSave.current, refresh: true } : undefined)} />}
+      {policy.error && <ErrorState error={policy.error} />}
       <div className="actions">
         <Link className="button" to={`/shopping/${id}/preferences`}>
           Find nearby prices
