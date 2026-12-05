@@ -22,6 +22,8 @@ export interface Product {
   barcode?: string;
 }
 export interface ListItem {
+  substitutionAllowed?: boolean | null;
+  explicitChoice?: boolean;
   id?: number;
   rawText: string;
   intent: string;
@@ -60,10 +62,21 @@ export interface Store {
   synthetic: boolean;
 }
 export type Coverage =
+  | "ESTIMATED_COMPLETE"
   | "FULL_MATCH"
   | "PARTIAL_OR_UNKNOWN"
   | "CONFIRMED_MISSING";
 export interface BasketLine {
+  preferredProduct?: Product | null;
+  matchType?: string;
+  compatibilityScore?: number;
+  priceConfidence?: number;
+  priceLow?: number;
+  priceHigh?: number;
+  estimateMethod?: string;
+  evidenceIds?: number[];
+  accepted?: boolean;
+  storeAlternatives?: {product: Product; productId:number;lineTotal:number;priceStatus:string;explanation:string}[];
   itemId: number;
   intent: string;
   rawText: string;
@@ -87,6 +100,19 @@ export interface BasketLine {
   matchConfidence: number;
 }
 export interface Basket {
+  complete?: boolean;
+  exactMatches?: number;
+  substituteMatches?: number;
+  estimatedPriceItems?: number;
+  verifiedPriceItems?: number;
+  missingItems?: number;
+  verifiedSubtotal?: number;
+  estimatedSubtotal?: number;
+  priceLow?: number | null;
+  priceHigh?: number | null;
+  compatibilityScore?: number;
+  reliabilityScore?: number;
+  rankingMode?: string;
   store: Store;
   lines: BasketLine[];
   coverage: Coverage;
@@ -106,6 +132,9 @@ export interface Basket {
   savings: number | null;
 }
 export interface Comparison {
+  rankingMode?: string;
+  recommendedStoreId?: number;
+  bestVerifiedPriceStoreId?: number;
   quoteWarnings?: string[];
   id: number;
   shoppingList: ShoppingList;

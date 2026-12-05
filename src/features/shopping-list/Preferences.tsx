@@ -11,7 +11,7 @@ export interface SearchPreferences {
   radius: number;
   locationLabel: string;
   chains: string[];
-  ranking: "price" | "nearest" | "balance";
+  ranking: "price" | "match" | "nearest" | "balance";
 }
 export const defaults: SearchPreferences = {
   latitude: 47.4979,
@@ -19,7 +19,7 @@ export const defaults: SearchPreferences = {
   radius: 3,
   locationLabel: "Budapest city centre · demo location",
   chains: [],
-  ranking: "price",
+  ranking: "balance",
 };
 export default function Preferences() {
   const { id } = useParams();
@@ -315,19 +315,19 @@ function Editor({
       <section className="preference-section">
         <h2>What matters most?</h2>
         <div className="segmented">
-          {(["price", "nearest", "balance"] as const).map((r, i) => (
+          {(["match", "price", "balance", "nearest"] as const).map((r, i) => (
             <button
               key={r}
               className={value.ranking === r ? "selected" : ""}
               aria-pressed={value.ranking === r}
               onClick={() => setValue({ ...value, ranking: r })}
             >
-              {["Best price", "Closest", "Best balance"][i]}
+              {["Best match", "Best price", "Best balance", "Closest"][i]}
             </button>
           ))}
         </div>
         <p className="fine">
-          Balance weighs price and distance equally. Complete baskets always
+          Balance considers your preferences (40%), price (35%), distance (15%) and reliability (10%). Complete baskets always
           come first.
         </p>
       </section>

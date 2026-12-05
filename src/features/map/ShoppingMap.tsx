@@ -46,8 +46,8 @@ export function StoreMarkerPopup({
     <div className="marker-popup">
       <strong>{basket.store.name}</strong>
       <p>
-        {basket.total == null ? "Known subtotal: " : ""}
-        {money(basket.total ?? basket.knownSubtotal)}
+        {basket.total == null && basket.pricedItems > 0 ? "Known subtotal: " : ""}
+        {basket.estimatedPriceItems ? "~" : ""}{money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}
       </p>
       <CoverageBadge coverage={basket.coverage} />
       <p>Stock not verified.</p>
@@ -70,7 +70,7 @@ export function StorePriceMarker({
 }) {
   const icon = L.divIcon({
     className: "price-marker-wrap",
-    html: `<span class="price-marker ${basket.coverage.toLowerCase()} ${selected ? "selected" : ""}">${basket.total == null ? "Partial · " : ""}${money(basket.total ?? basket.knownSubtotal)}</span>`,
+    html: `<span class="price-marker ${basket.coverage.toLowerCase()} ${selected ? "selected" : ""}">${basket.total == null && basket.pricedItems > 0 ? "Partial · " : ""}${basket.estimatedPriceItems ? "~" : ""}${money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}</span>`,
     iconSize: [144, 38],
     iconAnchor: [72, 19],
   });
@@ -153,7 +153,7 @@ export function ShoppingMap({
         </span>
         <span>
           <i className="yellow" />
-          Partial / unknown
+          Estimated / partial
         </span>
         <span>
           <i className="red" />

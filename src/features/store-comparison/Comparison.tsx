@@ -48,15 +48,15 @@ export default function Comparison() {
   const recalc = useMutation({
     mutationFn: ({
       itemId,
-      productId,
+      productId, action = "ACCEPT",
     }: {
       itemId: number;
-      productId: number;
+      productId: number; action?: "ACCEPT" | "REJECT";
     }) =>
       api<ComparisonData>(
-        "/comparisons/" + q.data!.id + "/recalculate",
+        "/comparisons/" + q.data!.id + "/store-choice",
         "POST",
-        { itemId, productId },
+        { itemId, productId, storeId: selected, action },
       ),
     onSuccess: (c) => qc.setQueryData(key, c),
   });
@@ -118,7 +118,7 @@ export default function Comparison() {
       {c.bestTotal != null ? (
         <div className="value-strip">
           <div>
-            <span className="fine">Best complete basket from</span>
+            <span className="fine">Best verified complete basket from</span>
             <strong>{money(c.bestTotal)}</strong>
           </div>
           {c.savings != null && c.savings > 0 && (
@@ -133,8 +133,7 @@ export default function Comparison() {
         </div>
       ) : (
         <Notice>
-          No complete baskets yet. Partial matches are shown below. Try a wider
-          area or more stores.
+          {c.baskets.some(b=>b.total != null) ? "Complete baskets include estimated prices. Review the ~ totals and ranges before choosing a store." : "No complete baskets yet. Partial matches are shown below. Try a wider area or more stores."}
         </Notice>
       )}
       <div className="comparison-toolbar">
@@ -180,8 +179,8 @@ export default function Comparison() {
               <button className="map-selected-card" onClick={open}>
                 <strong>{basket.store.name}</strong>
                 <span>
-                  {money(basket.total ?? basket.knownSubtotal)}{" "}
-                  {basket.total == null ? "· partial subtotal" : ""}
+                  {basket.estimatedPriceItems ? "~" : ""}{money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}{" "}
+                  {basket.total == null && basket.pricedItems > 0 ? "· partial subtotal" : ""}
                 </span>
                 <span className="text-link">View basket ↑</span>
               </button>
@@ -211,9 +210,8 @@ export default function Comparison() {
           <BasketDetails
             basket={basket}
             disabled={recalc.isPending || start.isPending}
-            onSelect={(itemId, productId) =>
-              recalc.mutate({ itemId, productId })
-            }
+            onSelect={(itemId, productId) => recalc.mutate({ itemId, productId })}
+            onReject={(itemId, productId) => recalc.mutate({ itemId, productId, action:"REJECT" })}
           />
           {(recalc.error || start.error) && (
             <ErrorState error={recalc.error || start.error} />
@@ -236,11 +234,12 @@ export default function Comparison() {
 export function BasketDetails({
   basket,
   disabled,
-  onSelect,
+  onSelect, onReject,
 }: {
   basket: Basket;
   disabled: boolean;
   onSelect: (item: number, product: number) => void;
+  onReject?: (item: number, product: number) => void;
 }) {
   return (
     <>
@@ -270,9 +269,11 @@ export function BasketDetails({
                 )}
               </div>
               <strong>
-                {l.lineTotal == null ? "Unknown" : money(l.lineTotal)}
+                {l.priceStatus === "ESTIMATED" ? "~" : ""}{l.lineTotal == null ? "Unknown" : money(l.lineTotal)}
               </strong>
             </div>
+            {l.preferredProduct && l.matchType !== "EXACT_PRODUCT" && <p className="fine">Your usual choice: {l.preferredProduct.name}. This store offers {l.product?.name || "no priced compatible alternative"}.</p>}
+            {l.product && l.matchType !== "EXACT_PRODUCT" && <div className="actions"><button className="button secondary small" disabled={disabled || l.accepted} onClick={()=>onSelect(l.itemId,l.product!.id)}>{l.accepted ? "Alternative accepted" : "Accept this alternative"}</button><button className="text-link" disabled={disabled} onClick={()=>onReject?.(l.itemId,l.product!.id)}>Reject and recalculate</button></div>}
             <p className="fine">
               {l.packages || "?"} {l.variableWeight ? l.product?.packageUnit.toLowerCase() : "package(s)"} × {money(l.unitPrice)}
               {l.deposit > 0 ? ` + ${money(l.deposit)} deposit` : ""} ·{" "}
@@ -289,7 +290,7 @@ export function BasketDetails({
                 >
                   {l.alternatives.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name}
+                      {p.name} {l.storeAlternatives?.find(a=>a.productId===p.id)?.priceStatus === "ESTIMATED" ? "~" : ""}{l.storeAlternatives?.find(a=>a.productId===p.id)?.lineTotal != null ? money(l.storeAlternatives.find(a=>a.productId===p.id)!.lineTotal) : ""}
                     </option>
                   ))}
                 </select>
@@ -299,10 +300,10 @@ export function BasketDetails({
               <summary>Why this product & price?</summary>
               <p>{l.explanation}</p>
               <p className="fine">
-                Match confidence: {Math.round(l.matchConfidence * 100)}%
-                (heuristic). Source: {l.sourceUrl?.startsWith("https://") ? <a href={l.sourceUrl} target="_blank" rel="noreferrer">{l.source}</a> : l.source || "none"} · observed{" "}
+                Compatibility: {l.compatibilityScore ?? 0}/100. Price evidence: {Math.round((l.priceConfidence ?? 0) * 100)}% reliability. Source: {l.sourceUrl?.startsWith("https://") ? <a href={l.sourceUrl} target="_blank" rel="noreferrer">{l.source}</a> : l.source || "none"} · observed{" "}
                 {date(l.observedAt)} · valid until {date(l.validUntil)}.
               </p>
+              {l.priceStatus === "ESTIMATED" && <p className="fine">Estimated from {l.estimateMethod?.toLowerCase().replaceAll("_"," ")} · {l.evidenceIds?.length ?? 0} observations. Range: {money(l.priceLow)}–{money(l.priceHigh)}. This is not a verified store price.</p>}
               <p className="fine">
                 Availability: {l.availability.toLowerCase()}.{" "}
                 {l.synthetic ? "Synthetic observation." : ""}
@@ -313,13 +314,12 @@ export function BasketDetails({
       </div>
       <div className="basket-total">
         <span>
-          {basket.total == null ? "Known subtotal" : "Payable basket total"}
+          {basket.total == null ? "Known subtotal" : basket.estimatedPriceItems ? "Estimated basket total" : "Verified basket total"}
         </span>
-        <strong>{money(basket.total ?? basket.knownSubtotal)}</strong>
+        <strong>{basket.estimatedPriceItems ? "~" : ""}{money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}</strong>
       </div>
       <p className="fine">
-        Includes {money(basket.depositTotal)} in deposits. Confirmed-price
-        subtotal: {money(basket.confirmedSubtotal)}. {basket.priceFreshness}.
+        Includes {money(basket.depositTotal)} in deposits. Verified subtotal: {money(basket.verifiedSubtotal ?? basket.confirmedSubtotal)}. Estimated subtotal: {money(basket.estimatedSubtotal ?? 0)}. {basket.priceFreshness}.
       </p>
     </>
   );

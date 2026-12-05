@@ -43,6 +43,7 @@ export default function MatchedProducts() {
     },
     onSuccess: (d) => qc.setQueryData(["list", id], d),
   });
+  const policy = useMutation({mutationFn: ({itemId,allowed}:{itemId:number;allowed:boolean})=>api<ShoppingList>(`/shopping-lists/${id}/items/${itemId}/substitution`,"PUT",{allowed}),onSuccess:d=>qc.setQueryData(["list",id],d)});
   if (q.error) return <ErrorState error={q.error} retry={() => q.refetch()} />;
   if (!q.data) return <Loading />;
   return (
@@ -53,9 +54,9 @@ export default function MatchedProducts() {
       <p className="journey-step">02 / YOUR PRODUCTS</p>
       <PageTitle
         eyebrow="A MATCH FOR YOUR SHOP"
-        title="Your products, with prices"
+        title="Your preferred products"
       >
-        Check these suggestions before comparing nearby shops.
+        Review your usual products and choose whether each shop may offer a similar alternative.
       </PageTitle>
       {q.data.items.map((item, index) => (
         <article className="panel matched-product" key={item.id}>
@@ -83,6 +84,8 @@ export default function MatchedProducts() {
                 )}
                 <ProductOffer product={item.product} />
                 <p className="fine">{item.explanation}</p>
+                <label className="substitution-toggle"><input type="checkbox" checked={item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)} disabled={policy.isPending} onChange={e=>policy.mutate({itemId:item.id!,allowed:e.target.checked})}/> Allow similar alternatives at each store</label>
+                <p className="fine">{(item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)) ? "Your preferred product stays the first choice." : "Exact product required. Other products will not fill this item."}</p>
               </>
             ) : (
               <>
@@ -119,7 +122,7 @@ export default function MatchedProducts() {
           </div>
         </article>
       ))}
-      {change.error && <ErrorState error={change.error} />}
+      {(change.error || policy.error) && <ErrorState error={change.error || policy.error} />}
       <div className="actions">
         <Link className="button" to={`/shopping/${id}/preferences`}>
           Find nearby prices
@@ -129,8 +132,7 @@ export default function MatchedProducts() {
         </Link>
       </div>
       <p className="fine">
-        Online and chain prices are labeled. Nearby baskets use verified quotes
-        for the selected shop; incomplete baskets stay clearly marked.
+        Starting prices may be online or chain-wide. Each nearby store gets its own compatible basket; estimated prices are marked with ~.
       </p>
     </div>
   );

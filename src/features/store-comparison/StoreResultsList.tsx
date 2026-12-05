@@ -31,14 +31,14 @@ export function StoreResultCard({
           <h3>{basket.store.name}</h3>
           <span className="fine">{basket.store.address}</span>
         </div>
-        {best && <span className="best-pill">Best basket</span>}
+        {best && <span className="best-pill">{basket.rankingMode === "match" ? "Best match" : basket.rankingMode === "price" ? "Best price" : basket.rankingMode === "nearest" ? "Closest" : "Best balance"}</span>}
       </div>
       <div className="store-price">
         <div>
           <span className="fine">
-            {basket.total == null ? "Known subtotal" : "Payable basket total"}
+            {basket.total == null ? "Known subtotal" : basket.estimatedPriceItems ? "Estimated basket total" : "Verified basket total"}
           </span>
-          <strong>{money(basket.total ?? basket.knownSubtotal)}</strong>
+          <strong>{basket.estimatedPriceItems ? "~" : ""}{money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}</strong>
         </div>
         <div className="store-coverage">
           <span>
@@ -50,6 +50,8 @@ export function StoreResultCard({
         </div>
       </div>
       <CoverageBadge coverage={basket.coverage} />
+      <p className="fine">{basket.exactMatches ?? 0} exact · {basket.substituteMatches ?? 0} alternatives · {basket.estimatedPriceItems ?? 0} estimates · {basket.missingItems ?? basket.unmatchedItems} missing</p>
+      {!!basket.estimatedPriceItems && basket.priceLow != null && <p className="fine">Expected range {money(basket.priceLow)}–{money(basket.priceHigh)}</p>}
       <div className="store-meta">
         <span>
           <MapPin size={14} />
@@ -96,7 +98,7 @@ export function StoreResultsList({
   return (
     <div className="store-results">
       {baskets.map((b, i) => {
-        const divider = b.coverage !== "FULL_MATCH" && !seenPartial;
+        const divider = b.total == null && !seenPartial;
         if (divider) seenPartial = true;
         return (
           <div key={b.store.id}>
@@ -108,15 +110,7 @@ export function StoreResultsList({
             )}
             <StoreResultCard
               basket={b}
-              best={
-                b.total != null &&
-                b.total ===
-                  Math.min(
-                    ...baskets
-                      .filter((x) => x.total != null)
-                      .map((x) => x.total!),
-                  )
-              }
+              best={i === 0 && b.total != null}
               selected={selectedId === b.store.id}
               onSelect={() => onSelect(b.store.id)}
               onDetails={() => onDetails(b.store.id)}

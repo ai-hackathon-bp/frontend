@@ -27,3 +27,7 @@ OpenRouter mode identifies cloud processing on capture, receipt upload, sources 
 ## Shopping Twin upgrade
 
 The current personal profile, priced matching, durable semantic learning and bounded ingestion contract is in [database/docs/SHOPPING_TWIN.md](https://github.com/ai-hackathon-bp/database/blob/main/docs/SHOPPING_TWIN.md). Read [the task](docs/tasks/2026-12-05-shopping-twin-02.md) and [handoff](docs/handoffs/2026-12-05-shopping-twin-02.md) before further agent work. The default live deployment uses server-side `deepseek/deepseek-v4.1-flash` through OpenRouter; the local Ollama runtime remains optional.
+
+## Store-specific baskets
+
+Basket review preserves the Digital Twin’s preferred products and offers an “Allow similar products” control. Comparisons show each store’s actual products, store-scoped alternative choices, verified/estimated totals and evidence details; estimates carry `~` and ranges. Upload-first navigation, responsive map/list fallback and receipt learning remain available. Run `node scripts/verify-unified-baskets.mjs` for a disposable-owner cloud/live smoke; see [the operating guide](https://github.com/ai-hackathon-bp/database/blob/main/docs/CANONICAL_BASKETS.md).

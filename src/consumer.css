@@ -909,3 +909,8 @@ input[type="range"] {
 .dev-page .dev-table thead { position: sticky; top: 0; background: white; z-index: 1; }
 
 .matched-product{display:flex;align-items:flex-start;gap:18px;margin-bottom:18px}.matched-product .grow{min-width:0}.priced-alternative{border-top:1px solid #e6ecdf;padding:16px 0}.matched-product h3{margin:8px 0}
+
+.badge.estimated_complete { color:#785412; background:#fff3ce; }
+.price-marker.estimated_complete { background:#fff3ce; color:#684714; border-color:#dfb755; }
+.substitution-toggle { display:flex; align-items:center; gap:.6rem; padding:.75rem 0; font-size:.9rem; }
+.substitution-toggle input { width:1.15rem; height:1.15rem; accent-color:var(--primary, #147d66); }
