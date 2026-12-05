@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { Check, Plus, Trash2, Sparkles } from "lucide-react";
 import { api } from "../../api/client";
@@ -11,14 +11,40 @@ import type {
 } from "../../types";
 import { PageTitle, Loading, ErrorState, Notice } from "../../components/ui";
 import { money, date } from "../../utils/format";
+type ReceiptEdit = Pick<Receipt, "version" | "storeName" | "storeId" | "purchasedAt" | "total" | "items">;
+type ReceiptSave = { confirm: boolean; review: ReceiptEdit };
+const receiptMoney = new Intl.NumberFormat("hu-HU", { style: "currency", currency: "HUF", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export default function ReceiptReview() {
   const { id } = useParams();
+  return <ReceiptPage key={id} id={id} />;
+}
+function ReceiptPage({ id }: { id: string | undefined }) {
+  const qc = useQueryClient();
+  const save = useMutation({
+    mutationFn: async ({ confirm, review }: ReceiptSave) => {
+      const saved = await api<Receipt>(`/receipts/${id}`, "PATCH", review);
+      qc.setQueryData(["receipt", String(id)], saved);
+      if (confirm)
+        return api<Receipt>(`/receipts/${id}/confirm`, "POST", {
+          confirmed: true,
+          version: saved.version,
+        });
+      return saved;
+    },
+    onSuccess: (d) => {
+      qc.setQueryData(["receipt", String(id)], d);
+      qc.invalidateQueries({ queryKey: ["twin"] });
+      qc.invalidateQueries({ queryKey: ["receipts"] });
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+
   const q = useQuery({
     queryKey: ["receipt", id],
     queryFn: () => api<Receipt>(`/receipts/${id}`),
   });
   return q.data ? (
-    <ReceiptEditor key={`${q.data.id}-${q.data.version}`} receipt={q.data} />
+    <ReceiptEditor key={`${q.data.id}-${q.data.version}`} receipt={q.data} save={save} />
   ) : q.error ? (
     <ErrorState error={q.error} retry={() => q.refetch()} />
   ) : (
@@ -77,7 +103,10 @@ export function ProductPicker({
     </label>
   );
 }
-function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
+function ReceiptEditor({ receipt: r, save }: {
+  receipt: Receipt;
+  save: UseMutationResult<Receipt, Error, ReceiptSave>;
+}) {
   const qc = useQueryClient();
   const nav = useNavigate();
   const loc = useLocation();
@@ -88,6 +117,9 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
     new Date(r.purchasedAt).toISOString().slice(0, 16),
   );
   const [confirmed, setConfirmed] = useState(false);
+  const reviewedCents = items.reduce((sum, line) => sum + Math.round(Number(line.lineTotal) * 100), 0);
+  const differenceCents = Math.abs(Math.round(Number(total) * 100) - reviewedCents);
+  const totalsMatch = Number.isFinite(differenceCents) && differenceCents <= 100;
   const session = useQuery({
     queryKey: ["session", String(r.sessionId)],
     queryFn: () => api<ShoppingSession>(`/shopping-sessions/${r.sessionId}`),
@@ -102,24 +134,6 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
     purchasedAt: new Date(purchased + "Z").toISOString(),
     total,
     items,
-  });
-  const save = useMutation({
-    mutationFn: async (confirm: boolean) => {
-      const saved = await api<Receipt>(`/receipts/${r.id}`, "PATCH", body());
-      qc.setQueryData(["receipt", String(r.id)], saved);
-      if (confirm)
-        return api<Receipt>(`/receipts/${r.id}/confirm`, "POST", {
-          confirmed: true,
-          version: saved.version,
-        });
-      return saved;
-    },
-    onSuccess: (d) => {
-      qc.setQueryData(["receipt", String(r.id)], d);
-      qc.invalidateQueries({ queryKey: ["twin"] });
-      qc.invalidateQueries({ queryKey: ["receipts"] });
-      qc.invalidateQueries({ queryKey: ["notifications"] });
-    },
   });
   const remove = useMutation({
     mutationFn: () => api(`/receipts/${r.id}`, "DELETE"),
@@ -223,7 +237,7 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            save.mutate(true);
+            if (totalsMatch) save.mutate({ confirm: true, review: body() });
           }}
         >
           <div className="panel form-grid">
@@ -426,9 +440,18 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
             <div className="basket-total">
               <span>Reviewed lines</span>
               <strong>
-                {money(items.reduce((sum, l) => sum + Number(l.lineTotal), 0))}
+                {receiptMoney.format(reviewedCents / 100)}
               </strong>
             </div>
+            {!totalsMatch && (
+              <div className="notice" role="alert">
+                <span>
+                  Receipt total: {receiptMoney.format(total)}. Reviewed lines: {receiptMoney.format(reviewedCents / 100)}.
+                  {" "}Difference: {receiptMoney.format(differenceCents / 100)}. Check the printed receipt and correct the receipt total or line totals before confirming.
+                  {" "}Up to 1 Ft difference is allowed for rounding. You can still save this review.
+                </span>
+              </div>
+            )}
             <label className="checkbox-row">
               <input
                 type="checkbox"
@@ -441,7 +464,7 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
             <div className="actions">
               <button
                 className="button"
-                disabled={!confirmed || !items.length || save.isPending}
+                disabled={!confirmed || !items.length || !totalsMatch || save.isPending}
               >
                 Confirm receipt
               </button>
@@ -449,7 +472,7 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
                 className="button secondary"
                 type="button"
                 disabled={!items.length || save.isPending}
-                onClick={() => save.mutate(false)}
+                onClick={() => save.mutate({ confirm: false, review: body() })}
               >
                 Save review
               </button>
