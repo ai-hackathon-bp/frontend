@@ -38,6 +38,7 @@ export default function App() {
     queryFn: () =>
       api<{ aiProvider: string; demoEnabled: boolean; catalogMode: string; devTools: boolean }>("/auth/config"),
   });
+  const cloudAi = config.data?.aiProvider === "openrouter";
   const localAi = config.data?.aiProvider === "ollama";
   const me = useQuery({ queryKey: ["me"], queryFn: identity, retry: false });
   const [menu, setMenu] = useState(false);
@@ -107,7 +108,7 @@ export default function App() {
         <Routes>
           <Route
             path="/"
-            element={<Capture demo={user.demo} localAi={localAi} />}
+            element={<Capture demo={user.demo} localAi={localAi} cloudAi={cloudAi} />}
           />
           <Route path="/shopping/new" element={<Navigate to="/" replace />} />
           <Route path="/shopping/:id/review" element={<Review />} />
@@ -124,22 +125,22 @@ export default function App() {
           <Route path="/shopping/session/:id" element={<Session />} />
           <Route
             path="/shopping/session/:sessionId/receipt"
-            element={<ReceiptUpload demo={user.demo} localAi={localAi} />}
+            element={<ReceiptUpload demo={user.demo} localAi={localAi} cloudAi={cloudAi} />}
           />
           <Route path="/receipts" element={<Receipts />} />
           <Route
             path="/receipts/new"
-            element={<ReceiptUpload demo={user.demo} localAi={localAi} />}
+            element={<ReceiptUpload demo={user.demo} localAi={localAi} cloudAi={cloudAi} />}
           />
           <Route path="/receipts/:id" element={<ReceiptReview />} />
           <Route path="/preferences" element={<Twin />} />
           <Route path="/twin" element={<Twin />} />
           <Route path="/history" element={<History />} />
           <Route path="/dev" element={<Developer admin={user.role === "ADMIN"} aiProvider={config.data?.aiProvider || "unknown"} />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route path="/settings" element={<Settings cloudAi={cloudAi} />} />
           <Route
             path="/sources"
-            element={<Sources admin={user.role === "ADMIN"} localAi={localAi} live={config.data?.catalogMode === "live"} />}
+            element={<Sources admin={user.role === "ADMIN"} localAi={localAi} cloudAi={cloudAi} live={config.data?.catalogMode === "live"} />}
           />
           <Route
             path="/account"
@@ -149,7 +150,7 @@ export default function App() {
                   <ArrowLeft size={18} />
                   Back to shopping
                 </Link>
-                <Welcome />
+                <Welcome cloudAi={cloudAi} />
               </>
             }
           />
@@ -159,7 +160,7 @@ export default function App() {
       <footer className="consumer-footer">
         Made for your everyday.
         <span>
-          {localAi
+          {cloudAi ? "DeepSeek cloud AI · review every result" : localAi
             ? "Local AI · review every result"
             : "Demo · simulated extraction"}
           {config.data?.catalogMode === "live" ? " · real price observations" : config.data?.demoEnabled ? " · synthetic prices" : ""}

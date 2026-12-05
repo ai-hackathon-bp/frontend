@@ -14,9 +14,11 @@ import ImagePaste, { imageError } from "../../components/ImagePaste";
 export default function ReceiptUpload({
   demo,
   localAi = false,
+  cloudAi = false,
 }: {
   demo: boolean;
   localAi?: boolean;
+  cloudAi?: boolean;
 }) {
   const [params] = useSearchParams();
   const { sessionId } = useParams();
@@ -131,7 +133,7 @@ export default function ReceiptUpload({
         </p>
       </div>
       <Notice>
-        {localAi
+        {cloudAi ? "Receipt images are sent to DeepSeek through OpenRouter. Check amounts and catalog matches before confirming; only confirmed purchases update your preferences." : localAi
           ? "Receipt photos are read locally on this computer. Processing may take up to 3 minutes per image. Check all amounts and choose matching catalog products before confirming. Demo buttons create synthetic purchases."
           : "Receipt extraction is mocked. Arbitrary images are not interpreted; enter their details manually. Demo buttons create synthetic purchases."}
       </Notice>
@@ -175,7 +177,7 @@ export default function ReceiptUpload({
       </Link>
       {scan.isPending && (
         <p role="status">
-          Reading your receipt locally. Please keep this page open…
+          Reading your receipt with AI. Please keep this page open…
         </p>
       )}
       {scan.error && <ErrorState error={scan.error} />}

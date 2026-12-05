@@ -1,4 +1,5 @@
-// Requires the local-AI Compose stack and npm ci + playwright install chromium.
+const expectedProvider=process.env.AI_PROVIDER||"ollama";
+// Requires the configured real AI Compose stack and npm ci + playwright install chromium.
 // Test data is synthetic; this invokes actual inference, never the demo fixture shortcut.
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
@@ -44,7 +45,7 @@ try {
   const config = await (
     await context.request.get("/api/v1/auth/config")
   ).json();
-  assert.equal(config.aiProvider, "ollama");
+  assert.equal(config.aiProvider, expectedProvider);
   const started = Date.now();
   const scanned = page.waitForResponse(
     (r) =>
@@ -61,7 +62,7 @@ try {
   const list = await response.json();
   assert.equal(response.status(), 200, JSON.stringify(list));
   assert.equal(list.extraction.mocked, false);
-  assert.match(list.extraction.provider, /ollama/);
+  assert.match(list.extraction.provider, new RegExp(expectedProvider));
   assert.equal(list.items.length, 3, JSON.stringify(list.items));
   for (const [category, quantity] of [
     ["milk", 2],
@@ -107,7 +108,7 @@ try {
       headers: { "X-CSRF-TOKEN": csrf },
       data: {
         version: list.version,
-        title: "Local AI verification",
+        title: "AI verification",
         items: list.items.map((x) => ({
           id: x.id,
           rawText: x.rawText,
@@ -181,7 +182,7 @@ try {
     await context.request.get(`/api/v1/shopping-lists/${list.id}`)
   ).json();
   assert.equal(savedList.extraction.mocked, false);
-  assert.match(savedList.extraction.provider, /ollama/);
+  assert.match(savedList.extraction.provider, new RegExp(expectedProvider));
   const catalog = async (q) =>
     await (await context.request.get("/api/v1/products/search?q=" + q)).json();
   const milk = (await catalog("milk")).find((p) => p.categoryId === "milk");
@@ -220,18 +221,31 @@ try {
   report.confirmedLearning = true;
   await page.goto(`/receipts/${receipt.id}`);
   await page
-    .getByText(/Provider: ollama/)
+    .getByText(new RegExp("Provider: "+expectedProvider))
     .first()
     .waitFor({state:"attached"});
+  if(expectedProvider==="openrouter") {
+    await page.getByText("Receipt image & privacy",{exact:true}).click();
+    await page.getByText(/This receipt was processed by DeepSeek through OpenRouter/).waitFor();
+  }
   await page.screenshot({
     path: "test-results/local-ai/receipt-review.png",
     fullPage: true,
   });
+  if(expectedProvider==="openrouter") {
+    await page.goto("/settings");
+    await page.getByText(/Images, list text and relevant preferences are processed by DeepSeek/).waitFor();
+    await page.goto("/account");
+    await page.getByText(/Images, list text and relevant preferences use DeepSeek through OpenRouter/).waitFor();
+    report.cloudProcessingNotices=true;
+  }
   await fs.writeFile(
     "test-results/local-ai/report.json",
     JSON.stringify(report, null, 2),
   );
   console.log(JSON.stringify(report, null, 2));
 } finally {
+  const cleanupToken=await (await context.request.get("/api/v1/auth/csrf")).json();
+  await context.request.delete("/api/v1/users/me",{headers:{"X-CSRF-TOKEN":cleanupToken.token}}).catch(()=>{});
   await browser.close();
 }

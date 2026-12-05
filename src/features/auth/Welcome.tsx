@@ -12,7 +12,7 @@ import {
 import { api, refreshCsrf } from "../../api/client";
 import type { User } from "../../types";
 import { ErrorState } from "../../components/ui";
-export default function Welcome() {
+export default function Welcome({cloudAi=false}:{cloudAi?:boolean}) {
   const [mode, setMode] = useState<"register" | "login">("register");
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -153,7 +153,7 @@ export default function Welcome() {
           </button>
         </form>
         {auth.error && <ErrorState error={auth.error} />}
-        <p className="fine">No external AI services receive your receipts.</p>
+        <p className="fine">{cloudAi?"Images, list text and relevant preferences use DeepSeek through OpenRouter. See Settings for processing and retention details.":"Review AI processing details in Settings and on each upload screen."}</p>
       </section>
     </main>
   );

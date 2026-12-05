@@ -15,9 +15,11 @@ import ImagePaste, { imageError } from "../../components/ImagePaste";
 export default function Capture({
   demo,
   localAi = false,
+  cloudAi = false,
 }: {
   demo: boolean;
   localAi?: boolean;
+  cloudAi?: boolean;
 }) {
   const nav = useNavigate(),
     qc = useQueryClient();
@@ -220,7 +222,7 @@ export default function Capture({
         )}
       </div>
       <p className="demo-caption">
-        {localAi
+        {cloudAi ? "Images and list text are sent to DeepSeek through OpenRouter. Relevant saved preferences guide personalized product matches. Review every result; examples remain synthetic." : localAi
           ? "Photos are read by AI on this computer. The first scan may take up to 3 minutes; review every result. The example button uses a fixed sample."
           : "Demo extraction: example images use a fixed list. Other photos stay editable for manual entry."}
       </p>

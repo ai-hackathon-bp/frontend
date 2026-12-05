@@ -1,3 +1,5 @@
+const expectedProvider=process.env.AI_PROVIDER||"ollama";
+const matchPrefix=expectedProvider==="openrouter"?"CLOUD_AI":"LOCAL_AI";
 // Real local inference against the complete live catalog, with isolated disposable users.
 // Requires the live + AI Compose overlays. Does not fabricate products or prices.
 import { request } from '@playwright/test';
@@ -15,7 +17,7 @@ async function find(c,q,predicate){
 try {
   for(const persona of ['Mizo and Pepsi Zero','Coca-Cola','No preferences']){
     const c=await request.newContext({baseURL});contexts.push(c);await call(c,'/auth/guest','POST');
-    const cfg=await call(c,'/auth/config');assert.equal(cfg.aiProvider,'ollama');
+    const cfg=await call(c,'/auth/config');assert.equal(cfg.aiProvider,expectedProvider);
     const preferred=[];
     if(persona==='Mizo and Pepsi Zero'){
       preferred.push(await find(c,'Mizo',p=>p.categoryId==='milk'&&Number(p.packageAmount)===1&&p.packageUnit==='L'&&!/laktoz|laktóz/i.test(p.name)));
@@ -24,18 +26,18 @@ try {
     }else if(persona==='Coca-Cola')preferred.push(await find(c,'Coca-Cola',p=>p.categoryId==='cola'&&/coca.cola/i.test(p.name)&&!/zero|light|vanilla|cherry/i.test(p.name)&&Number(p.packageAmount)>=1));
     for(const p of preferred)await call(c,'/digital-twin/preferences','POST',{productId:p.id,action:'PREFER'});
     const started=Date.now();const list=await call(c,'/shopping-lists','POST',{text:'tej, 2L kóla, fél kg kenyér'});
-    assert.equal(list.extraction.mocked,false);assert.match(list.extraction.provider,/ollama/);assert.equal(list.items.length,3);
+    assert.equal(list.extraction.mocked,false);assert.match(list.extraction.provider,new RegExp(expectedProvider));assert.equal(list.items.length,3);
     const cola=list.items.find(i=>i.categoryId==='cola'),bread=list.items.find(i=>i.categoryId==='bread');
     assert.equal(Number(cola?.quantity),2);assert.equal(cola?.unit,'L');assert.equal(Number(bread?.quantity),.5);assert.equal(bread?.unit,'KG');
     await call(c,`/shopping-lists/${list.id}`,'PATCH',{...list,items:list.items.map(i=>({...i,confirmed:true}))});
     const result=await call(c,`/shopping-lists/${list.id}/resolve-products`,'POST');
-    assert.ok(result.items.every(i=>i.product&&!i.product.synthetic&&i.matchingProvider?.startsWith('ollama')&&i.matchType.startsWith('LOCAL_AI')));
+    assert.ok(result.items.every(i=>i.product&&!i.product.synthetic&&i.matchingProvider?.startsWith(expectedProvider)&&i.matchType.startsWith(matchPrefix)));
     const chosenCola=result.items.find(i=>i.categoryId==='cola');
     console.log(JSON.stringify({persona,selectedDefaults:preferred.map(p=>p.name),rawMatches:result.items.map(i=>({name:i.product?.name,context:i.matchingContext}))}));
     if(persona==='Mizo and Pepsi Zero'){assert.match(chosenCola.product.name,/Pepsi/i);assert.match(chosenCola.product.name,/Zero/i);assert.match(result.items.find(i=>i.categoryId==='milk').product.name,/Mizo/i);assert.match(result.items.find(i=>i.categoryId==='bread').product.name,/szeletelt/i);}
     if(persona==='Coca-Cola'){assert.match(chosenCola.product.name,/Coca.Cola/i);assert.doesNotMatch(chosenCola.product.name,/zero|light/i);}
-    if(persona==='No preferences')assert.ok(result.items.every(i=>i.matchType==='LOCAL_AI_GUESS'));
+    if(persona==='No preferences')assert.ok(result.items.every(i=>i.matchType===matchPrefix+'_GUESS'));
     const output={persona,seconds:(Date.now()-started)/1000,preferences:preferred.map(p=>p.name),matches:result.items.map(i=>({input:i.rawText,quantity:i.quantity,unit:i.unit,name:i.product.name,packageAmount:i.product.packageAmount,packageUnit:i.product.packageUnit,matchType:i.matchType,provider:i.matchingProvider}))};report.push(output);console.log(JSON.stringify(output,null,2));
   }
-  console.log('PASS: real local AI, Hungarian quantities, three isolated user contexts and honest guesses.');
+  console.log('PASS: real configured AI, Hungarian quantities, three isolated user contexts and honest guesses.');
 } finally {for(const c of contexts){await call(c,'/users/me','DELETE').catch(e=>console.error('Test user cleanup failed:',e.message));await c.dispose();}}

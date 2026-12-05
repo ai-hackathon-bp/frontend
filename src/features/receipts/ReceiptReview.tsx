@@ -454,7 +454,7 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
           </>
         )}
         <p className="fine">
-          Provider: {r.provider}. No receipt data is sent to external AI.
+          Provider: {r.provider}. {r.provider?.startsWith("openrouter/") ? "This receipt was processed by DeepSeek through OpenRouter; provider retention policies apply." : "This receipt used the provider shown here."}
           Deleting a receipt removes its purchase evidence and recalculates
           inferred preferences.
         </p>
