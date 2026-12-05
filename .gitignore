@@ -5,3 +5,9 @@ playwright-report/
 .env
 *.tsbuildinfo
 *.log
+
+# Local editor and credential files
+.idea/
+.vscode/
+.env.*
+!.env.example
