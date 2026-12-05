@@ -907,3 +907,5 @@ input[type="range"] {
 
 .dev-page .dev-table { max-height: 560px; overflow: auto; }
 .dev-page .dev-table thead { position: sticky; top: 0; background: white; z-index: 1; }
+
+.matched-product{display:flex;align-items:flex-start;gap:18px;margin-bottom:18px}.matched-product .grow{min-width:0}.priced-alternative{border-top:1px solid #e6ecdf;padding:16px 0}.matched-product h3{margin:8px 0}

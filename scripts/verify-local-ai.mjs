@@ -1,4 +1,4 @@
-const expectedProvider=process.env.AI_PROVIDER||"ollama";
+const expectedProvider = process.env.AI_PROVIDER || "ollama";
 // Requires the configured real AI Compose stack and npm ci + playwright install chromium.
 // Test data is synthetic; this invokes actual inference, never the demo fixture shortcut.
 import { chromium } from "@playwright/test";
@@ -209,7 +209,10 @@ try {
     },
   );
   assert.ok(reviewed.ok(), await reviewed.text());
-  await post(`/receipts/${receipt.id}/confirm`, { confirmed: true });
+  await post(`/receipts/${receipt.id}/confirm`, {
+    confirmed: true,
+    version: (await reviewed.json()).version,
+  });
   const prefs = await (
     await context.request.get("/api/v1/digital-twin/preferences")
   ).json();
@@ -221,23 +224,33 @@ try {
   report.confirmedLearning = true;
   await page.goto(`/receipts/${receipt.id}`);
   await page
-    .getByText(new RegExp("Provider: "+expectedProvider))
+    .getByText(new RegExp("Provider: " + expectedProvider))
     .first()
-    .waitFor({state:"attached"});
-  if(expectedProvider==="openrouter") {
-    await page.getByText("Receipt image & privacy",{exact:true}).click();
-    await page.getByText(/This receipt was processed by DeepSeek through OpenRouter/).waitFor();
+    .waitFor({ state: "attached" });
+  if (expectedProvider === "openrouter") {
+    await page.getByText("Receipt image & privacy", { exact: true }).click();
+    await page
+      .getByText(/This receipt was processed by DeepSeek through OpenRouter/)
+      .waitFor();
   }
   await page.screenshot({
     path: "test-results/local-ai/receipt-review.png",
     fullPage: true,
   });
-  if(expectedProvider==="openrouter") {
+  if (expectedProvider === "openrouter") {
     await page.goto("/settings");
-    await page.getByText(/Images, list text and relevant preferences are processed by DeepSeek/).waitFor();
+    await page
+      .getByText(
+        /Images, list text and relevant preferences are processed by DeepSeek/,
+      )
+      .waitFor();
     await page.goto("/account");
-    await page.getByText(/Images, list text and relevant preferences use DeepSeek through OpenRouter/).waitFor();
-    report.cloudProcessingNotices=true;
+    await page
+      .getByText(
+        /Images, list text and relevant preferences use DeepSeek through OpenRouter/,
+      )
+      .waitFor();
+    report.cloudProcessingNotices = true;
   }
   await fs.writeFile(
     "test-results/local-ai/report.json",
@@ -245,7 +258,13 @@ try {
   );
   console.log(JSON.stringify(report, null, 2));
 } finally {
-  const cleanupToken=await (await context.request.get("/api/v1/auth/csrf")).json();
-  await context.request.delete("/api/v1/users/me",{headers:{"X-CSRF-TOKEN":cleanupToken.token}}).catch(()=>{});
+  const cleanupToken = await (
+    await context.request.get("/api/v1/auth/csrf")
+  ).json();
+  await context.request
+    .delete("/api/v1/users/me", {
+      headers: { "X-CSRF-TOKEN": cleanupToken.token },
+    })
+    .catch(() => {});
   await browser.close();
 }

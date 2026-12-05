@@ -27,6 +27,7 @@ test("shopping, reconciliation and three receipts change the next recommendation
   );
   await expect(page.getByLabel("Quantity 1", { exact: true })).toHaveValue("2");
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("link", { name: "Find nearby prices" }).click();
   await expect(
     page.getByRole("heading", { name: "Where would you like to shop?" }),
   ).toBeVisible();
@@ -84,7 +85,7 @@ test("shopping, reconciliation and three receipts change the next recommendation
     page.getByRole("heading", { name: "Pepsi Max 1.5 L", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText("3 confirmed receipts · 70% heuristic confidence"),
+    page.getByText("2 confirmed receipts · observed preference"),
   ).toBeVisible();
   await page.screenshot({
     path: "../docs/screenshots/twin-desktop.png",
@@ -93,6 +94,7 @@ test("shopping, reconciliation and three receipts change the next recommendation
   await page.goto("/");
   await page.getByRole("button", { name: "Try an example" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("link", { name: "Find nearby prices" }).click();
   await expect(
     page.getByRole("heading", { name: "Where would you like to shop?" }),
   ).toBeVisible();

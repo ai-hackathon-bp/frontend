@@ -84,7 +84,7 @@ export default function Twin() {
                   <p className="muted">
                     {best.source === "EXPLICIT"
                       ? "Your explicit choice."
-                      : `${best.observationCount} confirmed receipts · ${Math.round(best.confidence * 100)}% heuristic confidence`}
+                      : `${best.observationCount} confirmed receipts · observed preference`}
                   </p>
                   <details>
                     <summary>See evidence & other choices</summary>

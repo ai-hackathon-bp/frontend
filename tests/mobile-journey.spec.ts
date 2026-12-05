@@ -98,6 +98,7 @@ test("mobile widths, editing, explicit location, chain filters, sorting and acce
   await page.getByRole("button", { name: "Remove Tomatoes" }).click();
   await inspect("review");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("link", { name: "Find nearby prices" }).click();
   await page.getByRole("button", { name: "Use my location" }).click();
   await expect(page.getByText("Your current location")).toBeVisible();
   await page.getByLabel("Search radius").fill("4");

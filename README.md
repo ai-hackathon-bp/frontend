@@ -1,4 +1,4 @@
-# BasketTwin frontend
+# Shopping Twin frontend
 
 React, TypeScript, Vite, Tailwind, TanStack Query and React Leaflet. Includes shopping list review, basket/map comparison, receipt reconciliation and an inspectable Digital Twin.
 
@@ -23,3 +23,7 @@ Full live refresh now follows all public API pages and product sitemaps with dur
 
 ## Cloud AI
 OpenRouter mode identifies cloud processing on capture, receipt upload, sources and footer. The browser never receives an API key. Real-inference smoke scripts accept `AI_PROVIDER=openrouter`; see database/docs/CLOUD_AI.md.
+
+## Shopping Twin upgrade
+
+The current personal profile, priced matching, durable semantic learning and bounded ingestion contract is in [database/docs/SHOPPING_TWIN.md](https://github.com/ai-hackathon-bp/database/blob/main/docs/SHOPPING_TWIN.md). Read [the task](docs/tasks/2026-12-05-shopping-twin-02.md) and [handoff](docs/handoffs/2026-12-05-shopping-twin-02.md) before further agent work. The default live deployment uses server-side `deepseek/deepseek-v4.1-flash` through OpenRouter; the local Ollama runtime remains optional.

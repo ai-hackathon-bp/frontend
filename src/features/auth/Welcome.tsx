@@ -40,7 +40,7 @@ export default function Welcome({cloudAi=false}:{cloudAi?:boolean}) {
       <section className="welcome-story">
         <div className="brand">
           <ShoppingBasket />
-          <span>BasketTwin</span>
+          <span>Shopping Twin</span>
           <Leaf size={17} />
         </div>
         <div>
@@ -70,7 +70,7 @@ export default function Welcome({cloudAi=false}:{cloudAi?:boolean}) {
           </div>
         </div>
         <p className="muted">
-          Your shopping list. Your preferences. The best basket near you.
+          Your shopping list. Your preferences. Your best prices.
         </p>
       </section>
       <section className="welcome-form">

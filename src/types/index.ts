@@ -5,7 +5,11 @@ export interface User {
   role: string;
   demo: boolean;
 }
+export interface ProductOfferData {amount:number;currency:string;deposit:number;priceScope:string;sourceId:string;sourceUrl:string;observedAt:string;validUntil:string;retailer:string;synthetic:boolean;comparisonEligible:boolean;conditions?:string}
 export interface Product {
+  currentOffer?: ProductOfferData | null;
+  purchasable?:boolean;
+  brandId?:number;
   id: number;
   name: string;
   brand: string;

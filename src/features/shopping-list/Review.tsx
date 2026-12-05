@@ -73,7 +73,7 @@ export function Editor({ list }: { list: ShoppingList }) {
     onSuccess: (d) => {
       sessionStorage.removeItem(draftKey);
       qc.setQueryData(["list", String(d.id)], d);
-      nav(`/shopping/${d.id}/preferences`);
+      nav(`/shopping/${d.id}/products`);
     },
   });
   function patch(index: number, change: Partial<ListItem>) {

@@ -63,6 +63,9 @@ export function ProductPicker({
         {q.data?.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name}
+            {p.currentOffer
+              ? ` · ${money(p.currentOffer.amount)} · ${p.currentOffer.retailer} (${p.currentOffer.priceScope.toLowerCase().replaceAll("_", " ")})`
+              : ""}
           </option>
         ))}
       </select>
@@ -107,6 +110,7 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
       if (confirm)
         return api<Receipt>(`/receipts/${r.id}/confirm`, "POST", {
           confirmed: true,
+          version: saved.version,
         });
       return saved;
     },
@@ -123,6 +127,16 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
       qc.invalidateQueries({ queryKey: ["receipts"] });
       qc.invalidateQueries({ queryKey: ["twin"] });
       nav("/receipts");
+    },
+  });
+  const reopen = useMutation({
+    mutationFn: () =>
+      api<Receipt>(`/receipts/${r.id}/reopen`, "POST", { version: r.version }),
+    onSuccess: (d) => {
+      qc.setQueryData(["receipt", String(r.id)], d);
+      qc.invalidateQueries({ queryKey: ["twin"] });
+      qc.invalidateQueries({ queryKey: ["profile"] });
+      qc.invalidateQueries({ queryKey: ["receipts"] });
     },
   });
   return (
@@ -186,7 +200,20 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
               <Link className="button secondary" to="/receipts/new">
                 Add another receipt
               </Link>
+              <button
+                type="button"
+                className="button secondary"
+                disabled={reopen.isPending}
+                onClick={() => reopen.mutate()}
+              >
+                Correct this receipt
+              </button>
             </div>
+            <p className="fine">
+              Correcting a receipt removes its learning evidence until you
+              review and confirm it again.
+            </p>
+            {reopen.error && <ErrorState error={reopen.error} />}
           </div>
           <Link className="text-link" to="/shopping/new">
             Start a new shopping list
@@ -454,7 +481,10 @@ function ReceiptEditor({ receipt: r }: { receipt: Receipt }) {
           </>
         )}
         <p className="fine">
-          Provider: {r.provider}. {r.provider?.startsWith("openrouter/") ? "This receipt was processed by DeepSeek through OpenRouter; provider retention policies apply." : "This receipt used the provider shown here."}
+          Provider: {r.provider}.{" "}
+          {r.provider?.startsWith("openrouter/")
+            ? "This receipt was processed by DeepSeek through OpenRouter; provider retention policies apply."
+            : "This receipt used the provider shown here."}
           Deleting a receipt removes its purchase evidence and recalculates
           inferred preferences.
         </p>
