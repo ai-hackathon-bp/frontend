@@ -2,19 +2,18 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowUpRight,
   ReceiptText,
   Heart,
   Store,
   ShieldCheck,
   Sparkles,
+  SlidersHorizontal,
 } from "lucide-react";
 import { api } from "../../api/client";
 import { ErrorState, Loading, ProductIcon } from "../../components/ui";
 import { ProductOffer } from "../../components/ProductOffer";
 import { ProductPicker } from "../receipts/ReceiptReview";
 import type { Product, Twin } from "../../types";
-import { money } from "../../utils/format";
 import "./profile.css";
 import TwinAnalytics from "./TwinAnalytics";
 const TwinAvatar = lazy(() => import("./avatar/TwinAvatar"));
@@ -86,8 +85,8 @@ export default function Profile() {
   });
   if (q.error) return <ErrorState error={q.error} retry={() => q.refetch()} />;
   if (!q.data) return <Loading label="Meeting your Shopping Twin…" />;
-  const p = q.data,
-    categories = new Set(p.preferences.map((x) => x.categoryId)).size;
+  const p = q.data;
+  const busy = ["PENDING", "RUNNING"].includes(p.learning.status);
   const preference = (productId: number, type: string) =>
     action.mutate({ path: "preferences", body: { productId, action: type } });
   return (
@@ -97,9 +96,7 @@ export default function Profile() {
       </Link>
       <div className="profile-heading">
         <div>
-          <p className="eyebrow">A LITTLE MORE YOU, EVERY SHOP</p>
           <h1>My Shopping Twin</h1>
-          <p>Your shopping list. Your preferences. Your best prices.</p>
         </div>
         <Link className="button secondary" to="/receipts/new">
           <ReceiptText size={17} /> Add a receipt
@@ -116,49 +113,24 @@ export default function Profile() {
           <TwinAvatar learning={learning} />
         </Suspense>
         <div className="profile-intro">
-          <span className="profile-kicker">
+          <span className="profile-kicker" role="status">
             <span />
-            {p.summary.receiptCount
-              ? "Growing with your choices"
-              : "Ready when you are"}
+            {busy ? "Learning…" : p.learning.status === "FAILED" ? "Learning paused" : p.summary.receiptCount ? "Model ready" : "Awaiting first receipt"}
           </span>
-          <h2>
-            {p.summary.receiptCount
-              ? "Your everyday favorites, remembered."
-              : "Meet your shopping companion."}
-          </h2>
-          <p>
-            {p.semantic?.summary ||
-              (p.summary.receiptCount
-                ? `Your Twin has ${p.summary.receiptCount} confirmed receipts to learn from. Your choices always come first.`
-                : "A fresh start. Add a receipt, check the details, and your Twin will begin remembering the products you actually buy.")}
-          </p>
+          <h2>Preference model</h2>
           <div className="profile-stats">
-            <div>
-              <strong>{p.summary.receiptCount}</strong>
-              <span>confirmed receipts</span>
-            </div>
-            <div>
-              <strong>{categories}</strong>
-              <span>observed categories</span>
-            </div>
-            <div>
-              <strong>{p.associations.length}</strong>
-              <span>shopping associations</span>
-            </div>
+            <div><strong>{p.associations.length}</strong><span>Associations</span></div>
+            <div><strong>{p.brandPreferences?.length || 0}</strong><span>Brand preferences</span></div>
           </div>
-          <p className="profile-private">
-            <ShieldCheck size={17} /> Based on confirmed shopping. Always yours
-            to change.
-          </p>
-          {["PENDING", "RUNNING"].includes(p.learning.status) && (
-            <p role="status" className="fine">
-              Learning from your latest confirmed evidence…
-            </p>
-          )}
+          {p.semantic?.summary ? (
+            <details className="profile-model-summary">
+              <summary>Model summary</summary>
+              <p>{p.semantic.summary}</p>
+            </details>
+          ) : !p.summary.receiptCount && <p>Add a receipt to start learning.</p>}
           {p.learning.status === "FAILED" && (
             <p className="fine">
-              Your purchases are saved. AI learning can be retried.
+              Purchases saved.
               <button
                 className="text-link"
                 onClick={() => action.mutate({ path: "rebuild" })}
@@ -173,11 +145,10 @@ export default function Profile() {
       <section>
         <div className="profile-section-title">
           <div>
-            <p className="eyebrow">THE THINGS YOU COME BACK TO</p>
             <h2>Favorite products</h2>
           </div>
-          <Link to="/preferences">
-            Manage preferences <ArrowUpRight size={16} />
+          <Link className="icon-button" to="/preferences" aria-label="Manage preferences" title="Manage preferences">
+            <SlidersHorizontal size={20} />
           </Link>
         </div>
         {p.favoriteProducts.length ? (
@@ -215,8 +186,8 @@ export default function Profile() {
                 <ProductOffer product={f} />
                 <div className="favorite-evidence">
                   {f.explicit
-                    ? "You chose this favorite"
-                    : `${f.purchaseCount} confirmed purchases`}
+                    ? "Saved favorite"
+                    : `${f.purchaseCount} purchases`}
                   {f.lastPurchase && (
                     <span>
                       Last bought{" "}
@@ -256,23 +227,19 @@ export default function Profile() {
         ) : (
           <div className="profile-empty">
             <Heart />
-            <h3>Your favorites start with your next shop.</h3>
-            <p>
-              Confirm a receipt or save a product below. We’ll show current
-              priced favorites here.
-            </p>
+            <h3>No favorites yet</h3>
+            <p>Confirm a receipt or save a product.</p>
           </div>
         )}
         {p.historicalProducts.length > 0 && (
           <details className="historical-products">
             <summary>
-              Previously purchased · no current verified offer (
+              Past purchases · no current offer (
               {p.historicalProducts.length})
             </summary>
             {p.historicalProducts.map((f) => (
               <p key={f.id}>
-                {f.name} · {f.purchaseCount} purchases · unavailable for
-                recommendations
+                {f.name} · {f.purchaseCount} purchases
               </p>
             ))}
           </details>
@@ -294,7 +261,7 @@ export default function Profile() {
                 <div>
                   <strong>{s.name}</strong>
                   <p>
-                    {s.purchaseCount} confirmed receipts
+                    {s.purchaseCount} receipts
                     {s.explicit ? " · saved favorite" : ""}
                   </p>
                 </div>
@@ -320,18 +287,14 @@ export default function Profile() {
             ))
           ) : (
             <p className="muted">
-              The stores on your confirmed receipts will appear here.
+              No stores yet.
             </p>
           )}
-          <p className="fine">
-            Average confirmed receipt: {money(p.summary.averageSpending)}
-          </p>
         </section>
         <section className="profile-panel">
           <h2>
-            <Sparkles size={20} /> When you say…
+            <Sparkles size={20} /> Associations
           </h2>
-          <p className="muted">Your own shortcuts to familiar products.</p>
           {p.associations.length ? (
             p.associations.map((a) => (
               <div
@@ -344,7 +307,7 @@ export default function Profile() {
                   <small>
                     {a.source === "EXPLICIT"
                       ? "You chose"
-                      : `${a.observations} confirmed receipts${a.source === "SEMANTIC_AI" ? " · AI pattern" : ""}`}
+                      : `${a.observations} receipts${a.source === "SEMANTIC_AI" ? " · AI pattern" : ""}`}
                   </small>
                 </div>
                 <button
@@ -377,13 +340,13 @@ export default function Profile() {
             ))
           ) : (
             <p className="fine">
-              No learned associations yet. You can also add one yourself.
+              No associations yet.
             </p>
           )}
         </section>
       </div>
       <section className="profile-panel profile-edit">
-        <h2>Make it yours</h2>
+        <h2>Edit preferences</h2>
         {p.brandPreferences?.map((b) => (
           <div className="confirmed-line" key={b.categoryId}>
             <span>
@@ -399,14 +362,10 @@ export default function Profile() {
                 })
               }
             >
-              Remove brand preference
+              Remove
             </button>
           </div>
         ))}
-        <p className="muted">
-          Choose a favorite or tell your Twin what you mean by a shopping
-          shortcut.
-        </p>
         <ProductPicker
           value={selected?.id || null}
           onChange={setSelected}
@@ -448,12 +407,7 @@ export default function Profile() {
       <section className="profile-privacy">
         <ShieldCheck />
         <div>
-          <h3>Your Twin. Your choices.</h3>
-          <p>
-            Only confirmed purchases and preferences you save shape your Twin.
-            No personality or health assumptions. This guest profile belongs to
-            this browser.
-          </p>
+          <h3>Data & privacy</h3>
           <div className="actions">
             <Link to="/receipts">Review or delete a receipt</Link>
             <Link to="/settings">Dietary preferences & privacy</Link>

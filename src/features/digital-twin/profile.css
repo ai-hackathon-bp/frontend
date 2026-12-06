@@ -437,3 +437,10 @@
     transition: none !important;
   }
 }
+
+.profile-model-summary { border-top:1px solid #d5deeb; padding-top:10px; font-size:13px; }
+.profile-model-summary summary { color:#2563eb; cursor:pointer; padding:6px 0; }
+.profile-model-summary summary:focus-visible { outline:2px solid #2563eb; outline-offset:3px; border-radius:4px; }
+.profile-model-summary p { font-size:13px; line-height:1.7; color:#636972; margin:10px 0 0; }
+.profile-section-title a.icon-button { width:44px; height:44px; justify-content:center; flex-shrink:0; background:#edf3ff; border-radius:12px; color:#2563eb; }
+.profile-hero { margin-bottom:28px; }

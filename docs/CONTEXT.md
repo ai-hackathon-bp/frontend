@@ -1,3 +1,5 @@
+Latest 2026-12-06: Shopping Twin profile and analytics use concise labels, consolidated metrics and a collapsible real model summary; sample labels and all controls preserved. See [handoff](handoffs/2026-12-06-twin-copy-07.md).
+
 Latest 2026-12-06: compact product cards use pencil/ellipsis actions; alternatives, price evidence and matching preferences remain accessible in keyboard-friendly dialogs. See [handoff](handoffs/2026-12-06-product-actions-06.md).
 
 Latest 2026-12-06: numbered map clusters split on zoom, overlapping shops expand at maximum zoom, and only the selected store shows its inline basket items. Frontend only; 38 unit tests and 12 browser journeys passed. See [handoff](handoffs/2026-12-06-map-clusters-03.md).

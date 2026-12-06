@@ -17,7 +17,7 @@ test("Shopping Twin profile is guest-first, responsive and loads its avatar only
   await expect(
     page.getByRole("heading", { name: "My Shopping Twin", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("Meet your shopping companion.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Preference model", exact: true })).toBeVisible();
   await expect.poll(() => avatarRequests.length).toBeGreaterThan(0);
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });

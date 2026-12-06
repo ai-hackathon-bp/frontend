@@ -39,7 +39,7 @@ Everyday lists now receive default product suggestions with optional “Choose a
 
 ## Digital Twin intelligence
 
-The profile and preferences pages include an interactive preference graph, category signal/spending charts, signal provenance and intent resolution. Account metrics use confirmed receipts and retained preferences; the separate sample dataset is explicitly labeled and never changes saved data. Layouts support mobile, keyboard navigation and reduced motion.
+The profile and preferences pages include an interactive preference graph, category signal/spending charts, signal provenance and intent resolution. Account metrics use confirmed receipts and retained preferences; the separate sample dataset is explicitly labeled and never changes saved data. Layouts support mobile, keyboard navigation and reduced motion. The Shopping Twin profile uses concise labels and a collapsible model summary, with actual account metrics shown once.
 
 The developer catalog preview runs as a background job and recovers after a page reload. `node scripts/verify-catalog-maintenance.mjs` verifies it without applying merges. The shopping-Twin smoke accepts `BACKEND_CONTAINER` and `BACKEND_HEALTH_URL` when `RESTART_BACKEND=1` to target an isolated deployment; defaults retain the Windows setup.
 
