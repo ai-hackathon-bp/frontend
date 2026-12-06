@@ -50,7 +50,7 @@
 .comparison-page .leaflet-container{background:#e3e7ed;color:var(--deal-ink)}
 
 .comparison-page .deal-marker{display:flex;align-items:center;justify-content:center;background:transparent;border:0}
-.comparison-page .deal-marker .price-marker{display:block;width:max-content;max-width:140px;margin:0;min-width:0;min-height:0;font-size:12px;line-height:1.2;font-weight:650;padding:11px 13px;border:1px solid #d1d6df;background:white;color:#23324c;box-shadow:0 2px 8px #18223425;border-radius:24px;white-space:nowrap;transition:background .15s}
+.comparison-page .deal-marker .price-marker{display:block;width:max-content;max-width:140px;margin:0;min-width:0;min-height:0;font-size:16px;line-height:1.2;font-weight:650;padding:11px 13px;border:1px solid #d1d6df;background:white;color:#23324c;box-shadow:0 2px 8px #18223425;border-radius:24px;white-space:nowrap;transition:background .15s}
 .comparison-page .deal-marker.is-selected .price-marker{background:var(--deal-accent);border-color:var(--deal-accent);color:white;box-shadow:0 0 0 3px #ffffffc0,0 5px 16px #16233a40}
 .comparison-page .price-dot{width:18px;height:18px;background:#3b82f6;border:3px solid #fff;border-radius:50%;box-shadow:0 1px 4px #172f5830;transition:background .15s,transform .15s}
 .comparison-page .deal-marker.is-selected .price-dot{background:var(--deal-accent);transform:scale(1.3);box-shadow:0 0 0 4px #bfdbfe90}
@@ -75,7 +75,7 @@
 /* Cluster counts split with zoom; the selected shop alone reveals its basket. */
 .comparison-page .deal-cluster{display:flex;align-items:center;justify-content:center;background:transparent;border:0}
 .comparison-page .cluster-count{display:grid;place-items:center;min-width:36px;height:36px;padding:0 7px;border-radius:50%;background:#dbeafe;border:3px solid #fff;color:#1d4ed8;font-size:12px;font-weight:750;box-shadow:0 0 0 4px #3b82f624,0 2px 6px #172f5826}
-.comparison-page .cluster-price{display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid #c8d7f0;border-radius:24px;padding:7px 8px 7px 12px;color:#172f58;background:#fff;font-size:12px;font-weight:650;box-shadow:0 2px 8px #172f5825}
+.comparison-page .cluster-price{display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid #c8d7f0;border-radius:24px;padding:7px 8px 7px 12px;color:#172f58;background:#fff;font-size:16px;font-weight:650;box-shadow:0 2px 8px #172f5825}
 .comparison-page .cluster-price b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:50%;background:#e8effb;color:#2563eb;font-size:10px}
 .comparison-page .deal-cluster.is-selected .cluster-count,.comparison-page .deal-cluster.is-selected .cluster-price{background:#2563eb;color:#fff;border-color:#fff}
 .comparison-page .deal-cluster:hover .cluster-count{box-shadow:0 0 0 5px #3b82f640,0 2px 8px #172f5830}
@@ -99,4 +99,4 @@
 .comparison-page .mode-list .store-card{height:auto}
 @media(max-width:760px){.comparison-page .mode-map .store-results{height:360px}.comparison-page .store-items-heading{padding:12px 18px 8px}.comparison-page .store-item-list{padding:0 18px 8px;max-height:220px}}
 
-.comparison-page .cluster-price>span{display:flex;flex-direction:column;gap:1px;line-height:1.15}.comparison-page .cluster-price small{font-size:8px;font-weight:450;opacity:.8}
+.comparison-page .cluster-price>span{line-height:1.2}

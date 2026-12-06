@@ -46,7 +46,7 @@ function ClusterMarker({ cluster, position, selected, showPrice, maxZoom, onExpa
   const label = `${count} shops${price ? ` · From ${price}` : ""}. ${maxZoom ? "Separate overlapping shops" : "Zoom in to see shops"}`;
   const icon = useMemo(() => L.divIcon({
     className: `deal-cluster ${showPrice ? "has-price" : ""} ${selected ? "is-selected" : ""}`,
-    html: showPrice && price ? `<span class="cluster-price"><span><small>from</small>${price}</span><b>${count}</b></span>` : `<span class="cluster-count">${count}</span>`,
+    html: showPrice && price ? `<span class="cluster-price"><span>${price}</span><b>${count}</b></span>` : `<span class="cluster-count">${count}</span>`,
     iconSize: showPrice ? [140, 44] : [44, 44], iconAnchor: showPrice ? [70, 22] : [22, 22],
   }), [showPrice, price, selected, count]);
   function describeMarker(marker: L.Marker | null) {
