@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { ArrowUpRight, MapPin, ShoppingBasket, Sparkles, ChevronDown } from "lucide-react";
 import type { Basket } from "../../types";
 import { ProductIcon } from "../../components/ui";
@@ -67,7 +67,7 @@ export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, vie
     {baskets.map((basket, i) => {
       const divider = basket.total == null && !seenPartial;
       if (divider) seenPartial = true;
-      return <div key={basket.store.id}>{divider && <div className="partial-divider">Incomplete baskets</div>}
+      return <div key={basket.store.id} className="store-result-entry" style={{"--arrival-delay": `${Math.min(i, 6) * 25}ms`} as CSSProperties}>{divider && <div className="partial-divider">Incomplete baskets</div>}
         <StoreResultCard basket={basket} selected={basket.store.id === selectedId} best={i === 0 && basket.total != null} onSelect={() => onSelect(basket.store.id)} onDetails={() => onDetails(basket.store.id)}/>
       </div>;
     })}

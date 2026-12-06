@@ -18,3 +18,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 );
 
 import "./consumer.css";
+import "./motion.css";
