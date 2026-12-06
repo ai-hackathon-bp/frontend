@@ -95,7 +95,7 @@ export default function Comparison() {
         </Link>
       </div>
     );
-  if (!q.data) return <Loading label="Comparing nearby baskets…" />;
+  if (!q.data) return <Loading layout="comparison" label="Comparing nearby baskets…" />;
   const c = q.data,
     basket = c.baskets.find((b) => b.store.id === selected),
     root = "/shopping/" + c.shoppingList.id;

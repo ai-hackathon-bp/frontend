@@ -50,7 +50,7 @@ export default function MatchedProducts() {
   });
   const policy = useMutation({mutationFn: ({itemId,allowed}:{itemId:number;allowed:boolean})=>api<ShoppingList>(`/shopping-lists/${id}/items/${itemId}/substitution`,"PUT",{allowed}),onSuccess:d=>qc.setQueryData(["list",id],d)});
   if (q.error) return <ErrorState error={q.error} retry={() => q.refetch()} />;
-  if (!q.data) return <Loading />;
+  if (!q.data) return <Loading layout="products" label="Finding your products…" />;
   return (
     <div className="narrow">
       <Link className="back-link" to={`/shopping/${id}/review`}>

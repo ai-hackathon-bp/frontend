@@ -84,7 +84,7 @@ export default function Profile() {
     },
   });
   if (q.error) return <ErrorState error={q.error} retry={() => q.refetch()} />;
-  if (!q.data) return <Loading label="Meeting your Shopping Twin…" />;
+  if (!q.data) return <Loading layout="profile" label="Loading your Shopping Twin…" />;
   const p = q.data;
   const busy = ["PENDING", "RUNNING"].includes(p.learning.status);
   const preference = (productId: number, type: string) =>

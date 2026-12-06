@@ -1,0 +1,3 @@
+# Loading skeletons — task 3
+
+Frontend codex/demo-flow-08. Common Loading now renders blue/white skeletons; product, profile and comparison routes select matching layouts. StoreListSkeleton is reusable for incremental results. One polite busy status, decorative aria-hidden shapes, no fake values or clickable placeholders. Reduced motion disables shimmer. Build and 38 unit tests passed; delayed products browser check verified loading-to-content replacement, accessible status, no fake controls and reduced motion. Mobile screenshot at ../docs/screenshots/loading-skeleton-390.png. No API/dependency/data changes.

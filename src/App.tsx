@@ -163,7 +163,7 @@ export default function App() {
           <Route
             path="/profile"
             element={
-              <Suspense fallback={<Loading />}>
+              <Suspense fallback={<Loading layout="profile" label="Loading your Shopping Twin…" />}>
                 <Profile />
               </Suspense>
             }
