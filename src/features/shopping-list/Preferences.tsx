@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { MapPin, LocateFixed, ArrowLeft, Check } from "lucide-react";
 import { api } from "../../api/client";
-import type { Comparison, Store } from "../../types";
+import type { Store } from "../../types";
 import { ErrorState, Loading, PageTitle } from "../../components/ui";
 import { DEFAULT_LOCATION } from "../../config/searchDefaults";
 export interface SearchPreferences {
@@ -34,7 +34,7 @@ export default function Preferences() {
     <Editor
       id={id!}
       initial={q.data || {}}
-      onNext={() => nav("/shopping/" + id + "/searching")}
+      onNext={(preferences) => nav("/shopping/" + id + "/results", { state: { search: { requestId: crypto.randomUUID(), preferences } } })}
     />
   );
 }
@@ -45,9 +45,8 @@ function Editor({
 }: {
   id: string;
   initial: Partial<SearchPreferences>;
-  onNext: () => void;
+  onNext: (preferences: SearchPreferences) => void;
 }) {
-  const qc = useQueryClient();
   const [value, setValue] = useState<SearchPreferences>({
     ...defaults,
     ...initial,
@@ -67,17 +66,6 @@ function Editor({
       ),
   });
   const chains = [...new Set(stores.data?.map((s) => s.chain) || [])].sort();
-  const save = useMutation({
-    mutationFn: () =>
-      api("/shopping-lists/" + id + "/preferences", "PUT", {
-        ...value,
-        chains: all ? [] : value.chains,
-      }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["search-preferences", id] });
-      onNext();
-    },
-  });
   const locate = () => {
     setError(null);
     if (!navigator.geolocation) {
@@ -330,7 +318,7 @@ function Editor({
           come first.
         </p>
       </section>
-      {(error || save.error) && <ErrorState error={error || save.error} />}
+      {error ? <ErrorState error={error} /> : null}
       <div className="sticky-actions">
         <p>
           Within {value.radius} km ·{" "}
@@ -339,82 +327,27 @@ function Editor({
         <button
           className="button"
           disabled={
-            save.isPending ||
             (!all && !value.chains.length) ||
             !Number.isFinite(value.latitude) ||
             !Number.isFinite(value.longitude) ||
             Math.abs(value.latitude) > 90 ||
             Math.abs(value.longitude) > 180
           }
-          onClick={() => save.mutate()}
+          onClick={() => onNext({ ...value, chains: all ? [] : value.chains })}
         >
-          {save.isPending ? "Saving…" : "Find the best prices"}
+          Find the best prices
         </button>
       </div>
     </div>
   );
 }
+// Keep old bookmarks working; all new searches load directly on the map.
 export function Searching() {
   const { id } = useParams();
-  const nav = useNavigate(),
-    qc = useQueryClient();
-  const started = useRef(false);
-  const [error, setError] = useState<unknown>(null);
+  const nav = useNavigate();
+  const prefs = useQuery({queryKey: ["search-preferences", id], queryFn: () => api<Partial<SearchPreferences>>(`/shopping-lists/${id}/preferences`)});
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    let active = true;
-    (async () => {
-      try {
-        const prefs = await api<SearchPreferences>(
-          "/shopping-lists/" + id + "/preferences",
-        );
-        const c = await api<Comparison>(
-          "/shopping-lists/" + id + "/compare",
-          "POST",
-          prefs,
-        );
-        qc.setQueryData(["comparison", String(c.id)], c);
-        qc.setQueryData(["comparison", "list-" + id], c);
-        if (active) nav("/shopping/" + id + "/results", { replace: true });
-      } catch (e) {
-        if (active) setError(e);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [id, nav, qc]);
-  return (
-    <div className="narrow searching">
-      <div className="search-orbit">
-        <MapPin size={38} />
-      </div>
-      <h1>Finding your best basket</h1>
-      <p className="muted">
-        We're comparing nearby stores to help you spend less.
-      </p>
-      {error ? (
-        <ErrorState
-          error={
-            new Error(
-              "Couldn't compare stores. Return to your preferences and try again.",
-            )
-          }
-        />
-      ) : (
-        <div role="status">
-          <div className="scan-progress" />
-          <p>Checking prices and basket coverage…</p>
-        </div>
-      )}
-      <p className="fine">Comparing prices and clearly marked estimates</p>
-      <Link
-        className="button secondary"
-        to={"/shopping/" + id + "/preferences"}
-      >
-        Back to preferences
-      </Link>
-    </div>
-  );
+    if (prefs.data) nav(`/shopping/${id}/results`, {replace: true, state: {search: {requestId: crypto.randomUUID(), preferences: {...defaults, ...prefs.data}}}});
+  }, [prefs.data, id, nav]);
+  return prefs.error ? <ErrorState error={prefs.error} retry={() => prefs.refetch()}/> : <Loading layout="comparison"/>;
 }

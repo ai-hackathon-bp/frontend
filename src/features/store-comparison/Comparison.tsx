@@ -21,6 +21,7 @@ import { ShoppingMap } from "../map/ShoppingMap";
 import { MapBottomSheet } from "../map/MapBottomSheet";
 import { StoreResultsList } from "./StoreResultsList";
 import "./comparison.css";
+import { useComparisonSearch } from "./useComparisonSearch";
 export default function Comparison() {
   const { id, listId, storeId } = useParams();
   const nav = useNavigate(),
@@ -36,16 +37,19 @@ export default function Comparison() {
     setSelectionChange(n => n + 1);
   }
   const key = ["comparison", id || "list-" + listId];
+  const search = useComparisonSearch(listId);
   const q = useQuery({
+    enabled: !search.active, staleTime: 300000,
     queryKey: key,
     queryFn: () =>
       api<ComparisonData>(
         id ? "/comparisons/" + id : "/shopping-lists/" + listId + "/comparison",
       ),
   });
+  const data = search.data || q.data;
   useEffect(() => {
-    if (q.data && !selected) setSelected(q.data.baskets[0]?.store.id ?? null);
-  }, [q.data, selected]);
+    if (data && !selected) setSelected(data.baskets[0]?.store.id ?? null);
+  }, [data, selected]);
   useEffect(() => {
     setDetail(!!storeId);
     if (storeId) setSelected(Number(storeId));
@@ -59,7 +63,7 @@ export default function Comparison() {
       productId: number; action?: "ACCEPT" | "REJECT";
     }) =>
       api<ComparisonData>(
-        "/comparisons/" + q.data!.id + "/store-choice",
+        "/comparisons/" + data!.id + "/store-choice",
         "POST",
         { itemId, productId, storeId: selected, action },
       ),
@@ -68,7 +72,7 @@ export default function Comparison() {
   const start = useMutation({
     mutationFn: () =>
       api<ShoppingSession>("/shopping-sessions", "POST", {
-        listId: q.data!.shoppingList.id,
+        listId: data!.shoppingList.id,
         storeId: selected,
       }),
     onSuccess: (s) => {
@@ -76,7 +80,7 @@ export default function Comparison() {
       nav("/shopping/session/" + s.id);
     },
   });
-  if (q.error)
+  if (!search.active && q.error)
     return (
       <div className="narrow">
         <ErrorState
@@ -95,8 +99,8 @@ export default function Comparison() {
         </Link>
       </div>
     );
-  if (!q.data) return <Loading layout="comparison" label="Comparing nearby baskets…" />;
-  const c = q.data,
+  if (!data) return <Loading layout="comparison" label="Comparing nearby baskets…" />;
+  const c = data,
     basket = c.baskets.find((b) => b.store.id === selected),
     root = "/shopping/" + c.shoppingList.id;
   return (
@@ -114,16 +118,18 @@ export default function Comparison() {
       </div>
       {c.quoteWarnings?.length ? <details className="results-warnings"><summary><Info size={15}/> Source updates ({c.quoteWarnings.length})</summary>{c.quoteWarnings.map(w => <p key={w}>{w}</p>)}</details> : null}
       <div className="comparison-toolbar">
-        <div className="results-count"><span className="results-live-dot"/><strong>{c.baskets.length} shops</strong><span>in your area</span></div>
+        <div className="results-count"><span className="results-live-dot"/><strong>{c.baskets.length} shops</strong><span>{search.busy ? "Comparing…" : search.error ? "Search interrupted" : "in your area"}</span></div>
         {c.savings != null && c.savings > 0 && <span className="results-saving" title="Same products and quantities, compared with the most expensive complete verified basket"><TrendingDown size={15}/>{money(c.savings)} saved</span>}
         <div className="view-toggle" aria-label="Results view">
           <button className={mode === "list" ? "active" : ""} aria-label="List" title="List view" aria-pressed={mode === "list"} onClick={() => setMode("list")}><List size={18}/></button>
           <button className={mode === "map" ? "active" : ""} aria-label="Map" title="Map view" aria-pressed={mode === "map"} onClick={() => setMode("map")}><MapIcon size={18}/></button>
         </div>
       </div>
-      {c.baskets.length ? (
+      {search.error && <ErrorState error={search.error} retry={search.retry}/>}
+      {c.baskets.length || search.active ? (
         <div className={"comparison-layout mode-" + mode}>
           <StoreResultsList
+            loading={search.busy}
             viewMode={mode}
             selectionChange={selectionChange}
             baskets={c.baskets}
@@ -132,7 +138,7 @@ export default function Comparison() {
             onDetails={(store) => {
               setSelected(store);
               setDetail(true);
-              nav(root + "/stores/" + store);
+              if (!search.active) nav(root + "/stores/" + store);
             }}
           />
           <div className="map-column">
@@ -160,12 +166,12 @@ export default function Comparison() {
           title={basket.store.name}
           onClose={() => {
             setDetail(false);
-            nav(root + "/results");
+            if (!search.active) nav(root + "/results");
           }}
         >
           <BasketDetails
             basket={basket}
-            disabled={recalc.isPending || start.isPending}
+            disabled={search.active || recalc.isPending || start.isPending}
             onSelect={(itemId, productId) => recalc.mutate({ itemId, productId })}
             onReject={(itemId, productId) => recalc.mutate({ itemId, productId, action:"REJECT" })}
           />
@@ -174,12 +180,12 @@ export default function Comparison() {
           )}
           <button
             className="button wide"
-            disabled={start.isPending || recalc.isPending}
+            disabled={search.active || start.isPending || recalc.isPending}
             onClick={() => start.mutate()}
           >
             Shop at this store
           </button>
-          <button className="text-link" onClick={() => nav(root + "/results")}>
+          <button className="text-link" onClick={() => {setDetail(false); if (!search.active) nav(root + "/results");}}>
             Back to results
           </button>
         </MapBottomSheet>

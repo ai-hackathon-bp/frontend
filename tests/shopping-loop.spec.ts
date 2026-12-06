@@ -38,7 +38,7 @@ test("shopping, reconciliation and three receipts change the next recommendation
   await expect(best).toContainText(/3\s?690/);
   await expect(page.getByTestId("store-4")).toContainText("Known subtotal");
   await expect(page.getByTestId("store-4")).toContainText(/1\s?990/);
-  await expect(page.getByText(/1\s?800.*saved/)).toBeVisible();
+  await expect(page.getByText(/1\s?700.*saved/)).toBeVisible();
   await page.getByTestId("store-1").getByRole("button", { name: /^Select / }).click();
   await expect(page.getByTestId("store-1")).toHaveClass(/selected/);
   await expect(page.locator('.deal-marker.is-selected[data-store-id="1"], .deal-cluster.is-selected[data-store-ids~="1"]')).toHaveCount(1);

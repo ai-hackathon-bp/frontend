@@ -1,5 +1,6 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { ArrowUpRight, MapPin, ShoppingBasket, Sparkles, ChevronDown } from "lucide-react";
+import { StoreListSkeleton } from "../../components/LoadingSkeleton";
 import type { Basket } from "../../types";
 import { ProductIcon } from "../../components/ui";
 import { money, packageLabel } from "../../utils/format";
@@ -44,10 +45,23 @@ export function StoreResultCard({ basket, selected, best, onSelect, onDetails }:
   </article>;
 }
 
-export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, viewMode, selectionChange }: {
-  selectionChange?: number; viewMode?: "map" | "list"; baskets: Basket[]; selectedId: number | null; onSelect: (id: number) => void; onDetails: (id: number) => void;
+export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, viewMode, selectionChange, loading = false }: {
+  loading?: boolean; selectionChange?: number; viewMode?: "map" | "list"; baskets: Basket[]; selectedId: number | null; onSelect: (id: number) => void; onDetails: (id: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const positions = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const next = new Map<string, number>();
+    list.querySelectorAll<HTMLElement>('[data-result-id]').forEach(row => {
+      const id = row.dataset.resultId!, top = row.offsetTop, previous = positions.current.get(id);
+      if (previous != null && previous !== top && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        row.animate?.([{transform: `translateY(${previous - top}px)`}, {transform: 'translateY(0)'}], {duration: 260, easing: 'ease-out'});
+      next.set(id, top);
+    });
+    positions.current = next;
+  }, [baskets]);
   useEffect(() => {
     function revealSelection() {
       const list = ref.current, card = list?.querySelector<HTMLElement>(`[data-testid="store-${selectedId}"]`);
@@ -61,15 +75,16 @@ export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, vie
     const observer = new ResizeObserver(revealSelection);
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [selectedId, baskets, viewMode, selectionChange]);
+  }, [selectedId, viewMode, selectionChange]);
   let seenPartial = false;
   return <div className="store-results" ref={ref} aria-label="Nearby store results">
     {baskets.map((basket, i) => {
       const divider = basket.total == null && !seenPartial;
       if (divider) seenPartial = true;
-      return <div key={basket.store.id} className="store-result-entry" style={{"--arrival-delay": `${Math.min(i, 6) * 25}ms`} as CSSProperties}>{divider && <div className="partial-divider">Incomplete baskets</div>}
+      return <div key={basket.store.id} className="store-result-entry" data-result-id={basket.store.id} style={{"--arrival-delay": `${Math.min(i, 6) * 25}ms`} as CSSProperties}>{divider && <div className="partial-divider">Incomplete baskets</div>}
         <StoreResultCard basket={basket} selected={basket.store.id === selectedId} best={i === 0 && basket.total != null} onSelect={() => onSelect(basket.store.id)} onDetails={() => onDetails(basket.store.id)}/>
       </div>;
     })}
+    {loading && <StoreListSkeleton count={baskets.length ? 1 : 3}/>}
   </div>;
 }
