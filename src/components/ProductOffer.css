@@ -1,0 +1,26 @@
+.product-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 0 12px;
+}
+.product-offer > strong {
+  font-size: 21px;
+  font-weight: 600;
+}
+.product-offer > span {
+  font-size: 11px;
+  color: #646a74;
+  line-height: 1.5;
+}
+.product-offer small {
+  font-size: 11px;
+  font-weight: 400;
+}
+.product-offer details {
+  font-size: 11px;
+  color: #636871;
+}
+.product-offer details p {
+  line-height: 1.5;
+}

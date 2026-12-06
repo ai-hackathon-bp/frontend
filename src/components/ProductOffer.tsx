@@ -1,5 +1,6 @@
 import type { Product } from "../types";
 import { money } from "../utils/format";
+import "./ProductOffer.css";
 export function ProductOffer({ product }: { product: Product }) {
   const o = product.currentOffer;
   if (!o)
