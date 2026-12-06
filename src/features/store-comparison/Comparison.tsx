@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { List, Map as MapIcon, MapPin, Sparkles } from "lucide-react";
+import { List, Map as MapIcon, MapPin, ShoppingBasket, SlidersHorizontal, ArrowLeft, Info, TrendingDown } from "lucide-react";
 import { api } from "../../api/client";
 import type {
   Comparison as ComparisonData,
@@ -10,7 +10,6 @@ import type {
 } from "../../types";
 import { money, packageLabel, date } from "../../utils/format";
 import {
-  PageTitle,
   Loading,
   ErrorState,
   Empty,
@@ -21,6 +20,7 @@ import {
 import { ShoppingMap } from "../map/ShoppingMap";
 import { MapBottomSheet } from "../map/MapBottomSheet";
 import { StoreResultsList } from "./StoreResultsList";
+import "./comparison.css";
 export default function Comparison() {
   const { id, listId, storeId } = useParams();
   const nav = useNavigate(),
@@ -94,70 +94,32 @@ export default function Comparison() {
   const c = q.data,
     basket = c.baskets.find((b) => b.store.id === selected),
     root = "/shopping/" + c.shoppingList.id;
-  const open = () => {
-    setDetail(true);
-    nav(root + "/stores/" + selected);
-  };
   return (
     <div className="comparison-page">
       <div className="results-heading">
-        <div>
-          <Link className="back-link" to={root + "/review"}>
-            ← Your basket
-          </Link>
-          <p className="journey-step">
-            {c.shoppingList.items.length} ITEMS · WITHIN {c.radiusKm} KM
-          </p>
-          <h1>Your basket. Better nearby.</h1>
+        <div className="results-title-row">
+          <Link className="icon-button results-back" to={root + "/review"} aria-label="Your basket" title="Your basket"><ArrowLeft size={20}/></Link>
+          <div><span className="results-eyebrow">SHOPPING TWIN / DISCOVER</span><h1>Good deals, nearby.</h1></div>
         </div>
-        <Link className="button secondary" to={root + "/preferences"}>
-          Adjust filters
-        </Link>
+        <div className="search-summary">
+          <span title="Shopping list"><ShoppingBasket size={16}/>{c.shoppingList.items.length}<span className="sr-only"> items</span></span>
+          <span title="Search radius"><MapPin size={16}/>{c.radiusKm} km</span>
+          <Link className="icon-button" to={root + "/preferences"} aria-label="Adjust filters" title="Adjust filters"><SlidersHorizontal size={19}/></Link>
+        </div>
       </div>
-      {c.quoteWarnings?.map(w=><Notice key={w}>{w}</Notice>)}
-      {c.bestTotal != null ? (
-        <div className="value-strip">
-          <div>
-            <span className="fine">Best verified complete basket from</span>
-            <strong>{money(c.bestTotal)}</strong>
-          </div>
-          {c.savings != null && c.savings > 0 && (
-            <div className="saving-stat">
-              <strong>{money(c.savings)} saved</strong>
-              <span>
-                vs {c.baselineStore?.name} · same products & quantities
-              </span>
-            </div>
-          )}
-          <span className="fine">{c.baskets.some(b => !b.store.synthetic) ? "Source prices · stock not verified" : "Demo prices · stock may vary"}</span>
-        </div>
-      ) : (
-        <Notice>
-          {c.baskets.some(b=>b.total != null) ? "Your list is covered with suggested products. Prices marked ~ are estimates; check availability at the shop." : "Some items still need a product or price. You can review suggestions or compare the priced part of your list."}
-        </Notice>
-      )}
+      {c.quoteWarnings?.length ? <details className="results-warnings"><summary><Info size={15}/> Source updates ({c.quoteWarnings.length})</summary>{c.quoteWarnings.map(w => <p key={w}>{w}</p>)}</details> : null}
       <div className="comparison-toolbar">
-        <span>{c.baskets.length} nearby stores · straight-line distances</span>
-        <div className="view-toggle">
-          <button
-            className={mode === "list" ? "active" : ""}
-            onClick={() => setMode("list")}
-          >
-            <List size={16} />
-            List
-          </button>
-          <button
-            className={mode === "map" ? "active" : ""}
-            onClick={() => setMode("map")}
-          >
-            <MapIcon size={16} />
-            Map
-          </button>
+        <div className="results-count"><span className="results-live-dot"/><strong>{c.baskets.length} shops</strong><span>in your area</span></div>
+        {c.savings != null && c.savings > 0 && <span className="results-saving" title="Same products and quantities, compared with the most expensive complete verified basket"><TrendingDown size={15}/>{money(c.savings)} saved</span>}
+        <div className="view-toggle" aria-label="Results view">
+          <button className={mode === "list" ? "active" : ""} aria-label="List" title="List view" aria-pressed={mode === "list"} onClick={() => setMode("list")}><List size={18}/></button>
+          <button className={mode === "map" ? "active" : ""} aria-label="Map" title="Map view" aria-pressed={mode === "map"} onClick={() => setMode("map")}><MapIcon size={18}/></button>
         </div>
       </div>
       {c.baskets.length ? (
         <div className={"comparison-layout mode-" + mode}>
           <StoreResultsList
+            viewMode={mode}
             baskets={c.baskets}
             selectedId={selected}
             onSelect={setSelected}
@@ -172,19 +134,10 @@ export default function Comparison() {
               baskets={c.baskets}
               selectedId={selected}
               onSelect={setSelected}
-              onDetails={open}
               center={[c.latitude, c.longitude]}
+              radiusKm={c.radiusKm}
             />
-            {basket && (
-              <button className="map-selected-card" onClick={open}>
-                <strong>{basket.store.name}</strong>
-                <span>
-                  {basket.estimatedPriceItems ? "~" : ""}{money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}{" "}
-                  {basket.total == null && basket.pricedItems > 0 ? "· partial subtotal" : ""}
-                </span>
-                <span className="text-link">View basket ↑</span>
-              </button>
-            )}
+
           </div>
         </div>
       ) : (
@@ -195,10 +148,7 @@ export default function Comparison() {
           </Link>
         </Empty>
       )}
-      <p className="fine comparison-footnote">
-        Prices marked ~ are estimates. Check final prices and availability at the shop.
-        {c.baskets.some(b => b.depositUnconfirmed) ? " Some return deposits are not yet known and may be added." : " Known deposits included."}
-      </p>
+      <div className="comparison-footnote"><span>~ estimated · availability not guaranteed</span><details><summary aria-label="About these prices" title="About these prices"><Info size={16}/></summary><p>Prices are per basket. Distance is straight-line. Partial totals exclude unpriced items. Check final prices and stock in store.{c.baskets.some(b => b.depositUnconfirmed) ? " Additional return deposits may apply." : " Known deposits included."}</p></details></div>
       {detail && basket && (
         <MapBottomSheet
           title={basket.store.name}

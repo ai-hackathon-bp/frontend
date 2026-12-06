@@ -57,7 +57,7 @@ try {
   assert.ok(comparison.baskets.length>0);assert.ok(comparison.baskets.every(b=>!b.store.synthetic));
   const complete=comparison.baskets.filter(b=>b.coverage==='FULL_MATCH');assert.ok(complete.length>0,'Expected at least one real complete one-item basket');
   assert.ok(complete.every(b=>b.lines.every(l=>l.source==='gvh'&&!l.synthetic&&l.sourceUrl.startsWith('https://arfigyelo.gvh.hu/'))));
-  await shopper.goto(`/comparisons/${comparison.id}`);await shopper.getByRole("heading",{name:"Your basket. Better nearby."}).waitFor();await shopper.screenshot({path:'test-results/live-data/real-comparison.png',fullPage:true});
+  await shopper.goto(`/comparisons/${comparison.id}`);await shopper.getByRole("heading",{name:"Good deals, nearby."}).waitFor();await shopper.screenshot({path:'test-results/live-data/real-comparison.png',fullPage:true});
   console.log(JSON.stringify({clipboardShoppingList:'passed',clipboardReceipt:'passed',adminIsolation:'passed',realProduct:product.name,completeRealStores:complete.length,lowestObservedTotal:complete[0].total,counts:state.counts},null,2));
 } finally {
   if(guestCreated)await call(guest,'/users/me','DELETE').catch(()=>{});

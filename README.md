@@ -30,6 +30,8 @@ The current personal profile, priced matching, durable semantic learning and bou
 
 ## Store-specific baskets
 
+Discovery uses compact forest/cream cards and a map with progressive prices: the lowest complete basket totals appear first, with other shops as dots until zooming makes room. Map selection highlights and reveals its card; details open from the card arrow. The faint circle represents the configured search radius; a translucent forest mask darkens the area outside it. `~` marks estimates; product/price evidence remains in basket details. Desktop and mobile both support map/list and keyboard selection.
+
 Basket review preserves the Digital Twin’s preferred products and offers an “Allow similar products” control. Comparisons show each store’s actual products, store-scoped alternative choices, verified/estimated totals and evidence details; estimates carry `~` and ranges. Upload-first navigation, responsive map/list fallback and receipt learning remain available. Run `node scripts/verify-unified-baskets.mjs` for a disposable-owner cloud/live smoke; see [the operating guide](https://github.com/ai-hackathon-bp/database/blob/main/docs/CANONICAL_BASKETS.md).
 
 Everyday lists now receive default product suggestions with optional “Choose another product” and “Matching preferences”. Missing store prices can use clearly labeled planning estimates; cards/details distinguish unconfirmed availability and unknown return deposits. Run `node scripts/verify-recommendations.mjs` for the six-item Hungarian live regression and desktop/mobile screenshots (ignored `test-results/recommendations`). It creates and deletes its own guest and imports no prices.

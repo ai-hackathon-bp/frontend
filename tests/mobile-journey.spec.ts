@@ -114,7 +114,7 @@ test("mobile widths, editing, explicit location, chain filters, sorting and acce
   await inspect("preferences");
   await page.getByRole("button", { name: "Find the best prices" }).click();
   await expect(
-    page.getByRole("heading", { name: "Your basket. Better nearby." }),
+    page.getByRole("heading", { name: "Good deals, nearby." }),
   ).toBeVisible();
   await inspect("results");
   await page.setViewportSize({ width: 390, height: 900 });
@@ -123,7 +123,7 @@ test("mobile widths, editing, explicit location, chain filters, sorting and acce
   await page
     .locator(".store-card")
     .first()
-    .getByRole("button", { name: "View basket" })
+    .getByRole("button", { name: /^View basket at / })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await inspect("details");

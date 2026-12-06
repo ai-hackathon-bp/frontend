@@ -38,14 +38,15 @@ test("shopping, reconciliation and three receipts change the next recommendation
   await expect(page.getByTestId("store-4")).toContainText("Known subtotal");
   await expect(page.getByTestId("store-4")).toContainText(/1\s?990/);
   await expect(page.getByText(/1\s?800.*saved/)).toBeVisible();
-  await page.getByTestId("store-1").click();
+  await page.getByTestId("store-1").getByRole("button", { name: /^Select / }).click();
   await expect(page.getByTestId("store-1")).toHaveClass(/selected/);
-  await expect(page.locator(".price-marker.selected")).toContainText(/4\s?290/);
+  await expect(page.locator('.deal-marker.is-selected[data-store-id="1"]')).toHaveAttribute("aria-label", /4\s?290/);
+  await expect(page.locator(".leaflet-popup")).toHaveCount(0);
   await page.screenshot({
     path: "../docs/screenshots/comparison-desktop.png",
     fullPage: true,
   });
-  await best.getByRole("button", { name: "View basket" }).click();
+  await best.getByRole("button", { name: /^View basket at / }).click();
   await page.getByRole("button", { name: "Shop at this store" }).click();
   await page
     .getByRole("button", { name: "Finish shopping", exact: true })

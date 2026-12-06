@@ -56,7 +56,7 @@ try {
   await page.screenshot({ path: `${output}/suggestions-desktop.png`, fullPage: true });
   await page.getByRole('link', { name: 'Find nearby prices' }).click();
   await page.getByRole('button', { name: 'Find the best prices' }).click();
-  await page.getByRole('heading', { name: 'Your basket. Better nearby.' }).waitFor({ timeout: 200000 });
+  await page.getByRole('heading', { name: 'Good deals, nearby.' }).waitFor({ timeout: 200000 });
   const comparison = await call(`/shopping-lists/${list.id}/comparison`);
   assert.ok(comparison.baskets.length > 0);
   const complete = comparison.baskets.filter(b => b.total != null);
@@ -77,11 +77,13 @@ try {
   }
   assert.ok(planning > 0, 'Planning fallback should fill missing physical prices');
   const labels = await page.locator('.price-marker').allTextContents();
-  assert.equal(labels.length, comparison.baskets.length);
+  assert.equal(await page.locator('.deal-marker').count(), comparison.baskets.length);
+  assert.ok(labels.length > 0 && labels.length < comparison.baskets.length, 'Overview shows the best prices and dots');
+  assert.equal(await page.locator('.leaflet-popup').count(), 0);
   assert.ok(labels.some(label => label.includes('~')));
   assert.ok(labels.every(label => !/^((Partial · )?~?0\s*Ft)$/.test(label)));
   await page.screenshot({ path: `${output}/map-desktop.png`, fullPage: true });
-  await page.getByTestId(`store-${complete[0].store.id}`).getByRole('button', { name: 'View basket' }).click();
+  await page.getByTestId(`store-${complete[0].store.id}`).getByRole('button', { name: /^View basket at / }).click();
   await page.getByText('Estimated basket total', { exact: true }).last().waitFor();
   assert.ok(await page.getByText('Suggested for your list · availability at this shop is unconfirmed.', { exact: true }).count() > 0);
   await page.screenshot({ path: `${output}/basket-desktop.png`, fullPage: true });
@@ -89,7 +91,7 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${output}/basket-mobile.png`, fullPage: true });
   await page.goto(`/shopping/${list.id}/results`);
-  await page.getByRole('heading', { name: 'Your basket. Better nearby.' }).waitFor();
+  await page.getByRole('heading', { name: 'Good deals, nearby.' }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${output}/map-mobile.png`, fullPage: true });
   assert.deepEqual(errors, []);
