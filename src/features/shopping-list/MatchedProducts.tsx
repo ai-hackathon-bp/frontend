@@ -11,6 +11,7 @@ import {
 } from "../../components/ui";
 import { ProductOffer } from "../../components/ProductOffer";
 import { editBody } from "./Review";
+import { ProductActions } from "./ProductActions";
 type Choice = { itemId: number; product: Product; refresh?: boolean };
 export default function MatchedProducts() {
   const pendingSave = useRef<Choice | undefined>(undefined);
@@ -59,16 +60,17 @@ export default function MatchedProducts() {
       <PageTitle
         eyebrow="A MATCH FOR YOUR SHOP"
         title="Suggested for your list"
-      >
-        We picked a product for each item. Keep these suggestions or choose an alternative below.
-      </PageTitle>
+      />
       {q.data.items.map((item) => (
         <article className="panel matched-product" key={item.id}>
           <ProductIcon category={item.categoryId} />
           <div className="grow">
-            <p className="fine">
-              {item.quantity} {item.unit.toLowerCase()} · “{item.rawText}”
-            </p>
+            <div className="matched-product-header">
+              <p className="fine">{item.quantity} {item.unit.toLowerCase()} · “{item.rawText}”</p>
+              <ProductActions item={item} listId={id!} busy={change.isPending || policy.isPending}
+                onChoose={product => change.mutate({itemId: item.id!, product})}
+                onPolicy={allowed => policy.mutate({itemId: item.id!, allowed})} policyError={policy.error}/>
+            </div>
             {item.product ? (
               <>
                 <h3>{item.product.name}</h3>
@@ -86,8 +88,7 @@ export default function MatchedProducts() {
                     Based on your confirmed choices
                   </span>
                 )}
-                <ProductOffer product={item.product} />
-                <p className="fine">{["CLOUD_AI_GUESS", "LOCAL_AI_GUESS", "CATALOG"].includes(item.matchType || "") ? "Suggested for this item. You can change it below." : item.explanation}</p>
+                <ProductOffer product={item.product} showDetails={false} />
               </>
             ) : (
               <>
@@ -100,28 +101,7 @@ export default function MatchedProducts() {
                 </Link>
               </>
             )}
-            {item.alternatives?.filter((p) => p.id !== item.productId).length >
-              0 && (
-              <details>
-                <summary>Choose another product</summary>
-                {item.alternatives
-                  .filter((p) => p.id !== item.productId)
-                  .map((p) => (
-                    <div key={p.id} className="priced-alternative">
-                      <strong>{p.name}</strong>
-                      <ProductOffer product={p} />
-                      <button
-                        className="button secondary small"
-                        disabled={change.isPending || policy.isPending}
-                        onClick={() => change.mutate({ itemId: item.id!, product: p })}
-                      >
-                        Choose this product
-                      </button>
-                    </div>
-                  ))}
-              </details>
-            )}
-            {item.product && <details><summary>Matching preferences</summary><label className="substitution-toggle"><input type="checkbox" checked={item.substitutionAllowed ?? (!item.brandHint && !item.explicitChoice)} disabled={policy.isPending || change.isPending} onChange={e=>policy.mutate({itemId:item.id!,allowed:e.target.checked})}/> Allow similar products at each store</label><p className="fine">Your dietary requirements and requested product type always apply.</p></details>}
+
           </div>
         </article>
       ))}

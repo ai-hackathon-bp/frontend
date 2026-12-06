@@ -26,6 +26,7 @@ export function MapBottomSheet({
     <dialog
       ref={ref}
       className="consumer-dialog"
+      aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

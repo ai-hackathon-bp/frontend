@@ -1,0 +1,5 @@
+# Compact product actions — 2026-12-06
+
+Frontend codex/map-clusters-03, based on a290fe2. Product cards replace visible alternatives/preferences/price disclosures and redundant helper text with pencil/ellipsis buttons. Pencil opens alternatives; ellipsis opens price evidence or matching preferences. Existing mutation/retry logic, source links, price warnings and substitution policy are preserved. No-candidate items retain item editing. Shared ProductOffer still shows its original disclosure by default on profiles; product cards explicitly hide it and reuse ProductOfferDetails in a dialog. MapBottomSheet now has an accessible title.
+
+Menu handles outside click/focus and Escape; dialogs retain native focus trapping and return focus. 44px controls and responsive layout checked at 360/390/768/1440. Production build and 38 unit tests passed; 2 new browser journeys exercise product choice, preference API writes, source evidence, keyboard/focus restoration, outside dismissal and no-candidate recovery. Mobile screenshot inspected. No dependency/API/schema change. Publish and rebuild only frontend; preserve local demo profiles and private env.

@@ -24,3 +24,5 @@
 .product-offer details p {
   line-height: 1.5;
 }
+.product-offer-details { display:flex; flex-direction:column; gap:10px; font-size:13px; color:#636871; }
+.product-offer-details a { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }

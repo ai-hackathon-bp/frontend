@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
@@ -6,6 +6,10 @@ import MatchedProducts from "./MatchedProducts";
 import { api } from "../../api/client";
 import type { Product, ShoppingList } from "../../types";
 vi.mock("../../api/client", () => ({api: vi.fn()}));
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+});
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 const product: Product = {id: 7, name: "Original milk", brand: "Mizo", categoryId: "milk", packageAmount: 1, packageUnit: "L", multipack: 1, dietaryTags: ""};
 const alternative = {...product, id: 8, name: "Alternative milk"};
@@ -26,7 +30,7 @@ it("keeps the saved product/version after failed matching and retries without an
   const qc = new QueryClient({defaultOptions: {queries: {retry: false}, mutations: {retry: false}}});
   render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/shopping/1/products"]}><Routes><Route path="/shopping/:id/products" element={<MatchedProducts/>}/></Routes></MemoryRouter></QueryClientProvider>);
   await screen.findByText("Suggested for your list");
-  fireEvent.click(screen.getByText("Choose another product"));
+  fireEvent.click(screen.getByRole("button", {name: "Edit product for tej"}));
   fireEvent.click(screen.getByRole("button", {name: "Choose this product"}));
   expect(await screen.findByRole("alert")).toHaveTextContent("AI temporarily unavailable");
   expect(qc.getQueryData<ShoppingList>(["list", "1"])?.version).toBe(3);
@@ -34,6 +38,7 @@ it("keeps the saved product/version after failed matching and retries without an
   fireEvent.click(screen.getByRole("button", {name: /try again/i}));
   await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   expect(vi.mocked(api).mock.calls.filter(c => c[1] === "PATCH")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", {name: "Edit product for tej"}));
   fireEvent.click(screen.getByRole("button", {name: "Choose this product"}));
   await waitFor(() => expect(qc.getQueryData<ShoppingList>(["list", "1"])?.version).toBe(4));
 });
@@ -57,7 +62,7 @@ it("retries a failed save with the refreshed version and preserves the requested
   const qc = new QueryClient({defaultOptions: {queries: {retry: false}, mutations: {retry: false}}});
   render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/shopping/1/products"]}><Routes><Route path="/shopping/:id/products" element={<MatchedProducts/>}/></Routes></MemoryRouter></QueryClientProvider>);
   await screen.findByText("Suggested for your list");
-  fireEvent.click(screen.getByText("Choose another product"));
+  fireEvent.click(screen.getByRole("button", {name: "Edit product for tej"}));
   fireEvent.click(screen.getByRole("button", {name: "Choose this product"}));
   expect(await screen.findByRole("alert")).toHaveTextContent("This record changed");
   fireEvent.click(screen.getByRole("button", {name: /try again/i}));

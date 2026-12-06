@@ -1,7 +1,17 @@
 import type { Product } from "../types";
 import { money } from "../utils/format";
 import "./ProductOffer.css";
-export function ProductOffer({ product }: { product: Product }) {
+export function ProductOfferDetails({ product }: { product: Product }) {
+  const o = product.currentOffer;
+  if (!o) return <p className="fine">No current verified offer.</p>;
+  return <div className="product-offer-details">
+    <p>{o.conditions || "No membership required."}</p>
+    <p>Checked {new Date(o.observedAt).toLocaleString()} · valid until {new Date(o.validUntil).toLocaleString()}</p>
+    {!o.comparisonEligible && <p>Verify the price at your selected shop. Delivery and deposits may be extra.</p>}
+    <a href={o.sourceUrl.startsWith("https://") ? o.sourceUrl : undefined} target="_blank" rel="noreferrer">{o.sourceId} source</a>
+  </div>;
+}
+export function ProductOffer({ product, showDetails = true }: { product: Product; showDetails?: boolean }) {
   const o = product.currentOffer;
   if (!o)
     return (
@@ -25,27 +35,10 @@ export function ProductOffer({ product }: { product: Product }) {
         {o.retailer} · {scope}
         {o.synthetic ? " · synthetic demo" : ""}
       </span>
-      <details>
+      {showDetails && <details>
         <summary>Price details</summary>
-        <p>{o.conditions || "No membership required."}</p>
-        <p>
-          Checked {new Date(o.observedAt).toLocaleString()} · valid until{" "}
-          {new Date(o.validUntil).toLocaleString()}
-        </p>
-        {!o.comparisonEligible && (
-          <p>
-            Verify the price at your selected shop. Delivery and deposits may be
-            extra.
-          </p>
-        )}
-        <a
-          href={o.sourceUrl.startsWith("https://") ? o.sourceUrl : undefined}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {o.sourceId} source
-        </a>
-      </details>
+        <ProductOfferDetails product={product} />
+      </details>}
     </div>
   );
 }
