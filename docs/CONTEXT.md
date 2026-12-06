@@ -1,3 +1,5 @@
+Latest 2026-12-06: numbered map clusters split on zoom, overlapping shops expand at maximum zoom, and only the selected store shows its inline basket items. Frontend only; 38 unit tests and 12 browser journeys passed. See [handoff](handoffs/2026-12-06-map-clusters-03.md).
+
 Latest 2026-12-06: simplified OpenFreeMap Positron basemap and consistent blue accent across the app. Lazy vector renderer with raster fallback; no server key/migration needed. 32 unit tests and 11 browser journeys pass. See [handoff](handoffs/2026-12-06-map-blue-02.md).
 
 Latest 2026-12-06: compact discovery map/cards, zoom-dependent deal prices, map/list selection without popups, shaded search-radius exterior and larger dots. Frontend only; 32 unit tests, 9 browser tests and live 168-store smoke passed. See [handoff](handoffs/2026-12-06-map-design-01.md).

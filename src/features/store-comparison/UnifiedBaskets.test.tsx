@@ -11,5 +11,20 @@ describe('Store-specific baskets',()=>{
  it('labels assumed assortment and unknown deposits without claiming observed prices',()=>{render(<BasketDetails basket={{...estimated,planningEstimateItems:1,assortmentUnconfirmedItems:1,depositUnconfirmed:true,lines:estimated.lines.map(l=>({...l,planningEstimate:true,assortmentUnconfirmed:true,depositUnconfirmed:true,referenceOfferKeys:['listing:42'],evidenceIds:[]}))}} disabled={false} onSelect={()=>{}}/>);expect(screen.getByText(/availability at this shop is unconfirmed/)).toBeVisible();fireEvent.click(screen.getByText('Why this product & price?'));expect(screen.getByText(/Planning estimate from 1 retailer price references/)).toBeVisible();expect(screen.getByText(/Return deposit is unknown and may be added/)).toBeVisible();expect(screen.getByText(/Additional return deposits may apply/)).toBeVisible();});
  it('never presents a wholly unpriced basket as a zero-price basket',()=>{const unknown:Basket={...estimated,total:null,knownSubtotal:0,pricedItems:0,estimatedPriceItems:0,verifiedPriceItems:0,coverage:'PARTIAL_OR_UNKNOWN',lines:[]};render(<StoreResultsList baskets={[unknown]} selectedId={4} onSelect={()=>{}} onDetails={()=>{}}/>);expect(screen.getByText('Price unknown')).toBeVisible();expect(screen.queryByText(/^0\s*Ft$/)).not.toBeInTheDocument();});
  it('keeps estimated complete baskets above incomplete divider and shows approximate total',()=>{render(<StoreResultsList baskets={[estimated]} selectedId={4} onSelect={()=>{}} onDetails={()=>{}}/>);expect(screen.queryByText('Complete · includes estimates')).not.toBeInTheDocument();expect(screen.queryByText('Incomplete baskets')).not.toBeInTheDocument();expect(screen.getByText('Top pick')).toBeVisible();expect(screen.getByText(/^~1/)).toBeVisible();expect(screen.getByLabelText('2/2 items priced')).toBeVisible();});
+ it('expands only the selected store and shows its actual products, quantities and line prices',()=>{
+  const second={...estimated,store:{...estimated.store,id:5,name:'Store E'},lines:[{...estimated.lines[0],product:null,lineTotal:null,priceStatus:'UNKNOWN',rawText:'Unknown milk'}]};
+  const {rerender}=render(<StoreResultsList baskets={[estimated,second]} selectedId={4} onSelect={()=>{}} onDetails={()=>{}}/>);
+  expect(screen.getAllByRole('region')).toHaveLength(1);
+  expect(screen.getByRole('region',{name:'Basket items at Store D'})).toHaveTextContent('Compatible frankfurter 350g');
+  expect(screen.getByRole('region')).toHaveTextContent('1 × 350 g');
+  expect(screen.getByLabelText(/Estimated 649/)).toHaveTextContent('~649');
+  expect(screen.getByRole('button',{name:'Select Store E'})).toHaveAttribute('aria-expanded','false');
+  rerender(<StoreResultsList baskets={[estimated,second]} selectedId={5} onSelect={()=>{}} onDetails={()=>{}}/>);
+  expect(screen.getAllByRole('region')).toHaveLength(1);
+  expect(screen.queryByRole('region',{name:'Basket items at Store D'})).not.toBeInTheDocument();
+  expect(screen.getByRole('region',{name:'Basket items at Store E'})).toHaveTextContent('Unknown milk');
+  expect(screen.getByRole('region')).toHaveTextContent('No product match');
+  expect(screen.getByLabelText('Price unknown')).toHaveTextContent('Unknown');
+ });
  it('shows usual vs selected product, estimate evidence and scoped accept/reject controls',()=>{const accept=vi.fn(),reject=vi.fn();render(<BasketDetails basket={estimated} disabled={false} onSelect={accept} onReject={reject}/>);expect(screen.getByRole('heading',{name:alternative.name})).toBeVisible();expect(screen.getByText(/Your usual choice: Sága/)).toBeVisible();fireEvent.click(screen.getByRole('button',{name:'Accept this alternative'}));expect(accept).toHaveBeenCalledWith(2,2);fireEvent.click(screen.getByRole('button',{name:'Reject and recalculate'}));expect(reject).toHaveBeenCalledWith(2,2);fireEvent.click(screen.getByText('Why this product & price?'));expect(screen.getByText(/This is not a verified store price/)).toBeVisible();expect(screen.getByText(/Estimated subtotal/)).toBeVisible();});
 });

@@ -77,8 +77,9 @@ try {
     assert.ok(line.lineTotal > 0 && line.priceLow <= line.lineTotal && line.priceHigh >= line.lineTotal);
   }
   assert.ok(planning > 0, 'Planning fallback should fill missing physical prices');
-  const labels = await page.locator('.price-marker').allTextContents();
-  assert.equal(await page.locator('.deal-marker').count(), comparison.baskets.length);
+  const labels = await page.locator('.price-marker, .cluster-price').allTextContents();
+  const clustered = await page.locator('.deal-cluster').evaluateAll(elements => elements.reduce((sum, el) => sum + Number(el.getAttribute('data-count')), 0));
+  assert.equal(await page.locator('.deal-marker').count() + clustered, comparison.baskets.length);
   assert.ok(labels.length > 0 && labels.length < comparison.baskets.length, 'Overview shows the best prices and dots');
   assert.equal(await page.locator('.leaflet-popup').count(), 0);
   assert.ok(labels.some(label => label.includes('~')));

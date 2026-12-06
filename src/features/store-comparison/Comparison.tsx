@@ -30,6 +30,11 @@ export default function Comparison() {
     ),
     [detail, setDetail] = useState(!!storeId),
     [mode, setMode] = useState<"list" | "map">("map");
+  const [selectionChange, setSelectionChange] = useState(0);
+  function selectStore(store: number) {
+    setSelected(store);
+    setSelectionChange(n => n + 1);
+  }
   const key = ["comparison", id || "list-" + listId];
   const q = useQuery({
     queryKey: key,
@@ -120,9 +125,10 @@ export default function Comparison() {
         <div className={"comparison-layout mode-" + mode}>
           <StoreResultsList
             viewMode={mode}
+            selectionChange={selectionChange}
             baskets={c.baskets}
             selectedId={selected}
-            onSelect={setSelected}
+            onSelect={selectStore}
             onDetails={(store) => {
               setSelected(store);
               setDetail(true);
@@ -133,7 +139,7 @@ export default function Comparison() {
             <ShoppingMap
               baskets={c.baskets}
               selectedId={selected}
-              onSelect={setSelected}
+              onSelect={selectStore}
               center={[c.latitude, c.longitude]}
               radiusKm={c.radiusKm}
             />

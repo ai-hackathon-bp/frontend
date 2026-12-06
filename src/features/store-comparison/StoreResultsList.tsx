@@ -1,14 +1,16 @@
 import { useEffect, useRef } from "react";
-import { ArrowUpRight, MapPin, ShoppingBasket, Sparkles } from "lucide-react";
+import { ArrowUpRight, MapPin, ShoppingBasket, Sparkles, ChevronDown } from "lucide-react";
 import type { Basket } from "../../types";
-import { money } from "../../utils/format";
+import { ProductIcon } from "../../components/ui";
+import { money, packageLabel } from "../../utils/format";
 
 export function StoreResultCard({ basket, selected, best, onSelect, onDetails }: {
   basket: Basket; selected: boolean; best: boolean; onSelect: () => void; onDetails: () => void;
 }) {
   const name = basket.store.name.includes(" · ") ? basket.store.name.split(" · ").slice(1).join(" · ") : basket.store.name;
   return <article className={`store-card ${selected ? "selected" : ""}`} data-testid={`store-${basket.store.id}`}>
-    <button className="store-select" onClick={onSelect} aria-pressed={selected} aria-label={`Select ${basket.store.name}`} aria-describedby={`store-summary-${basket.store.id}`}>
+    <div className="store-card-summary">
+    <button className="store-select" onClick={onSelect} aria-pressed={selected} aria-expanded={selected} aria-controls={selected ? `store-items-${basket.store.id}` : undefined} aria-label={`Select ${basket.store.name}`} aria-describedby={`store-summary-${basket.store.id}`}>
       <span className="store-card-top">
         <span className="chain-logo">{basket.store.chain.slice(0, 5)}</span>
         <span className="store-identity"><span className="store-chain">{basket.store.chain}</span><span className="store-name">{name}</span></span>
@@ -19,15 +21,31 @@ export function StoreResultCard({ basket, selected, best, onSelect, onDetails }:
         <span title="Straight-line distance"><MapPin size={14}/>{basket.store.distanceKm.toFixed(1)} km</span>
         <span aria-label={`${basket.pricedItems}/${basket.itemCount} items priced`} title="Items with a price"><ShoppingBasket size={14}/>{basket.pricedItems}/{basket.itemCount}</span>
         {basket.store.synthetic && <span className="store-demo">Demo</span>}
+        <ChevronDown className="store-chevron" size={16} aria-hidden="true"/>
       </span>
     </button>
     <span id={`store-summary-${basket.store.id}`} className="sr-only">{basket.estimatedPriceItems ? "Estimated " : ""}{basket.total == null ? "Known subtotal " : "Basket total "}{money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}. {basket.pricedItems} of {basket.itemCount} items priced. {basket.store.distanceKm.toFixed(1)} km away.</span>
     <button className="store-details icon-button" aria-label={`View basket at ${basket.store.name}`} title={`View basket at ${basket.store.name}`} onClick={() => {onSelect(); onDetails();}}><ArrowUpRight size={20}/></button>
+    </div>
+    {selected && <section id={`store-items-${basket.store.id}`} className="store-items" aria-label={`Basket items at ${basket.store.name}`}>
+      <div className="store-items-heading"><ShoppingBasket size={14}/><span>Basket items</span><span>{basket.lines.length}</span></div>
+      {basket.lines.length ? <ul className="store-item-list" tabIndex={0} aria-label={`Items and prices at ${basket.store.name}`}>
+        {basket.lines.map(line => <li key={line.itemId}>
+          <ProductIcon category={line.product?.categoryId || "other"}/>
+          <span className="store-item-name"><strong>{line.product?.name || line.rawText || line.intent}</strong>
+            <small>{line.product ? (line.variableWeight ? `${line.packages} ${line.product.packageUnit.toLowerCase()}` : `${line.packages || "?"} × ${packageLabel(line.product)}`) : "No product match"}</small>
+          </span>
+          <span className="store-item-price" aria-label={`${line.priceStatus === "ESTIMATED" ? "Estimated " : ""}${money(line.lineTotal)}`}>
+            {line.priceStatus === "ESTIMATED" && line.lineTotal != null ? "~" : ""}{line.lineTotal == null ? "Unknown" : money(line.lineTotal)}
+          </span>
+        </li>)}
+      </ul> : <p className="store-items-empty">Item details unavailable.</p>}
+    </section>}
   </article>;
 }
 
-export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, viewMode }: {
-  viewMode?: "map" | "list"; baskets: Basket[]; selectedId: number | null; onSelect: (id: number) => void; onDetails: (id: number) => void;
+export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, viewMode, selectionChange }: {
+  selectionChange?: number; viewMode?: "map" | "list"; baskets: Basket[]; selectedId: number | null; onSelect: (id: number) => void; onDetails: (id: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -35,7 +53,7 @@ export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, vie
       const list = ref.current, card = list?.querySelector<HTMLElement>(`[data-testid="store-${selectedId}"]`);
       if (!list || !card || !list.clientHeight) return;
       const container = list.getBoundingClientRect(), row = card.getBoundingClientRect();
-      const delta = row.top < container.top ? row.top - container.top - 4 : row.bottom > container.bottom ? row.bottom - container.bottom + 4 : 0;
+      const delta = row.height > container.height - 8 || row.top < container.top + 4 ? row.top - container.top - 4 : row.bottom > container.bottom - 4 ? row.bottom - container.bottom + 4 : 0;
       if (delta) list.scrollBy?.({top: delta, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
     }
     revealSelection();
@@ -43,7 +61,7 @@ export function StoreResultsList({ baskets, selectedId, onSelect, onDetails, vie
     const observer = new ResizeObserver(revealSelection);
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [selectedId, baskets, viewMode]);
+  }, [selectedId, baskets, viewMode, selectionChange]);
   let seenPartial = false;
   return <div className="store-results" ref={ref} aria-label="Nearby store results">
     {baskets.map((basket, i) => {
