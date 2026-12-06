@@ -25,7 +25,7 @@ export function AvatarModel({
         : -0.14 + Math.sin(t * 1.5) * 0.035;
   });
   const skin = "#e3bba4",
-    dark = "#233e35";
+    dark = "#233b62";
   return (
     <group ref={root} position={[0, 0, 0]}>
       <mesh position={[0, 0.84, 0]} scale={[1, 0.95, 0.75]}>
@@ -44,7 +44,7 @@ export function AvatarModel({
         <group key={s}>
           <mesh position={[s * 0.13, 1.54, 0.32]} scale={[1, 1.25, 0.7]}>
             <sphereGeometry args={[0.032, 12, 12]} />
-            <meshStandardMaterial color="#19382d" />
+            <meshStandardMaterial color="#193158" />
           </mesh>
           <mesh position={[s * 0.14, 1.55, 0.342]}>
             <sphereGeometry args={[0.009, 8, 8]} />
@@ -56,7 +56,7 @@ export function AvatarModel({
           </mesh>
           <mesh position={[s * 0.16, 0.28, 0]}>
             <capsuleGeometry args={[0.14, 0.28, 6, 16]} />
-            <meshStandardMaterial color="#445a50" roughness={0.8} />
+            <meshStandardMaterial color="#445b7e" roughness={0.8} />
           </mesh>
           <mesh position={[s * 0.16, 0.055, 0.06]} scale={[1, 0.65, 1.6]}>
             <sphereGeometry args={[0.16, 16, 12]} />
@@ -94,7 +94,7 @@ export function AvatarModel({
       </group>
       <mesh position={[0, 0.92, 0.26]}>
         <sphereGeometry args={[0.07, 16, 12]} />
-        <meshStandardMaterial color="#dfefc9" roughness={0.8} />
+        <meshStandardMaterial color="#d4e4ff" roughness={0.8} />
       </mesh>
     </group>
   );

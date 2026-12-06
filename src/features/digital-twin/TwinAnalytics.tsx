@@ -15,7 +15,7 @@ export type AnalyticsProfile = Twin & {
 };
 type Category = { id: string; label: string; signals: number; spending: number; products: string[] };
 const names: Record<string, string> = { milk: 'Milk & dairy', cola: 'Drinks', bread: 'Bakery', frankfurter: 'Sausages', cheese: 'Cheese', sour_cream: 'Sour cream', 'sour-cream': 'Sour cream', cold_cuts: 'Deli favorites', 'cold-cuts': 'Deli favorites', candy: 'Sweet treats', christmas_candy: 'Seasonal treats', fruit: 'Fruit', vegetables: 'Vegetables', eggs: 'Eggs', other: 'Everyday essentials' };
-const colors = ['#d3ed8b', '#a8dcca', '#e8b99c', '#c2b5ee', '#8cc8d8', '#e5d78c'];
+const colors = ['#bfdbfe', '#a8bbdc', '#e8b99c', '#c2b5ee', '#8cc8d8', '#e5d78c'];
 const example: Category[] = [
   { id: 'milk', label: 'Milk & dairy', signals: 18, spending: 7200, products: ['Mizo UHT 2.8% · 1 L', 'A familiar breakfast staple'] },
   { id: 'cola', label: 'Drinks', signals: 12, spending: 5900, products: ['Pepsi Zero · 2 L', 'A recurring brand choice'] },
@@ -51,20 +51,20 @@ function SignatureMap({ categories, selected, onSelect, demo }: { categories: Ca
   return <article className="ta-map ta-card">
     <div className="ta-card-heading"><div><span className="ta-overline">PREFERENCE INTELLIGENCE</span><h3>The preference graph.</h3></div><GitBranch size={19} aria-hidden="true" /></div>
     <svg className="ta-network" viewBox="0 0 568 410" role="img" aria-label={`${demo ? 'Illustrative' : 'Your'} preference map: ${shown.map(c => c.label).join(', ') || 'waiting for your first preference'}`}>
-      <defs><radialGradient id={gradient}><stop stopColor="#b7d882" stopOpacity=".23"/><stop offset="1" stopColor="#b7d882" stopOpacity="0"/></radialGradient></defs>
+      <defs><radialGradient id={gradient}><stop stopColor="#82a2d8" stopOpacity=".23"/><stop offset="1" stopColor="#82a2d8" stopOpacity="0"/></radialGradient></defs>
       <circle cx="284" cy="205" r="200" fill={`url(#${gradient})`}/>
       {[77, 134, 184].map(r => <circle key={r} cx="284" cy="205" r={r} className="ta-orbit"/>)}
       {shown.map((c, i) => { const [x, y] = positions[i]; const active = c.id === current?.id; return <g key={c.id}>
         <path d={`M284 205 Q${(x + 284) / 2 + 25} ${(y + 205) / 2 - 25} ${x} ${y}`} className={`ta-edge ${active ? 'active' : ''}`}/>
         {[0, 1, 2].map(n => { const angle = (i * 60 + n * 23) * Math.PI / 180; const px = x + Math.cos(angle) * 43, py = y + Math.sin(angle) * 43; return <g key={n}><line x1={x} y1={y} x2={px} y2={py} className="ta-leaf-edge"/><circle cx={px} cy={py} r={n === 0 ? 4 : 2} fill={colors[i]} opacity=".55"/></g>; })}
-        <circle cx={x} cy={y} r={active ? 25 : 19} fill="#254b3b" stroke={colors[i]} strokeOpacity={active ? 1 : .45}/>
+        <circle cx={x} cy={y} r={active ? 25 : 19} fill="#25334b" stroke={colors[i]} strokeOpacity={active ? 1 : .45}/>
         <circle cx={x} cy={y} r="5" fill={colors[i]}/>
-        <text x={x} y={y + 43} textAnchor="middle" fill="#eef5e5" className="ta-node-label">{c.label}</text>
+        <text x={x} y={y + 43} textAnchor="middle" fill="#e5ebf5" className="ta-node-label">{c.label}</text>
       </g>; })}
-      <circle cx="284" cy="205" r="56" fill="#d3ed8b" fillOpacity=".06" stroke="#d3ed8b" strokeOpacity=".35"/>
-      <circle cx="284" cy="205" r="45" fill="#d3ed8b"/>
+      <circle cx="284" cy="205" r="56" fill="#bfdbfe" fillOpacity=".06" stroke="#bfdbfe" strokeOpacity=".35"/>
+      <circle cx="284" cy="205" r="45" fill="#bfdbfe"/>
       <text x="284" y="200" textAnchor="middle" className="ta-core-label">YOUR</text><text x="284" y="219" textAnchor="middle" className="ta-core-name">TWIN</text>
-      <circle cx="284" cy="21" r="3" fill="#d3ed8b" className="ta-orbit-dot"/>
+      <circle cx="284" cy="21" r="3" fill="#bfdbfe" className="ta-orbit-dot"/>
     </svg>
     <div className="ta-category-controls" aria-label="Explore preference categories">{shown.map((c, i) => <button key={c.id} aria-pressed={c.id === current?.id} onClick={() => onSelect(c.id)}><i style={{ background: colors[i] }}/>{c.label}</button>)}</div>
     <div className="ta-map-insight"><Fingerprint size={22} aria-hidden="true"/><div><strong>{current ? current.products[0] || current.label : 'Awaiting first signal'}</strong><p>{current ? `${current.signals} purchase signals · ${demo ? 'sample data' : 'observed evidence'}` : 'Confirmed purchases and declared preferences build the graph.'}</p></div></div>
@@ -109,7 +109,7 @@ export default function TwinAnalytics({ profile }: { profile: AnalyticsProfile }
       </article>
     </div>
     <div className="ta-bottom-grid">
-      <article className="ta-card ta-composition"><span className="ta-overline">SIGNAL PROVENANCE</span><h3>Observed + declared.</h3><div className="ta-composition-body"><div className="ta-donut" style={{ background: total ? `conic-gradient(#356953 0 ${pct}%, #c5dba0 ${pct}% 100%)` : '#e5ece5' }} role="img" aria-label={`${demo ? 'Example' : 'Actual'} preference records: ${observed} observed, ${saved} explicitly saved`}><div><strong>{total}</strong><span>{demo ? 'samples' : 'records'}</span></div></div><div className="ta-donut-key"><span><i/> Observed <b>{observed}</b></span><span><i/> Declared <b>{saved}</b></span></div></div><p className="ta-note">{demo ? 'Illustrative distribution' : 'Preference records · declared choices take priority'}</p></article>
+      <article className="ta-card ta-composition"><span className="ta-overline">SIGNAL PROVENANCE</span><h3>Observed + declared.</h3><div className="ta-composition-body"><div className="ta-donut" style={{ background: total ? `conic-gradient(#354869 0 ${pct}%, #a0b6db ${pct}% 100%)` : '#e5e8ec' }} role="img" aria-label={`${demo ? 'Example' : 'Actual'} preference records: ${observed} observed, ${saved} explicitly saved`}><div><strong>{total}</strong><span>{demo ? 'samples' : 'records'}</span></div></div><div className="ta-donut-key"><span><i/> Observed <b>{observed}</b></span><span><i/> Declared <b>{saved}</b></span></div></div><p className="ta-note">{demo ? 'Illustrative distribution' : 'Preference records · declared choices take priority'}</p></article>
       <article className="ta-card ta-associations"><span className="ta-overline">INTENT RESOLUTION</span><h3>From intent to product.</h3><div>{links.length ? links.map((a, i) => <div className="ta-association" key={`${a.intent}-${i}`}><span>“{a.intent}”</span><ArrowUpRight size={16}/><div><strong>{a.productName}</strong><small>{a.source === 'EXPLICIT' ? 'Declared preference' : `${a.observations} receipt observations`}</small></div></div>) : <p className="ta-note">Associations emerge from confirmed purchases and declared intent.</p>}</div><p className="ta-note">{demo ? 'Sample associations' : `${pairs} recurring product pairs in this snapshot`}</p></article>
       <article className="ta-card ta-learning"><span className="ta-overline">CONTINUOUS ENRICHMENT</span><h3>A compounding model.</h3><ol>{[{ title: 'Capture', text: 'Reviewed transactions' }, { title: 'Connect', text: 'Product + intent associations' }, { title: 'Personalize', text: 'Preference-aware recommendations' }].map((step, i) => <li key={step.title}><span>{i === 0 ? <Check size={13}/> : i + 1}</span><div><strong>{step.title}</strong><p>{step.text}</p></div></li>)}</ol><div className="ta-learning-status"><i/>{busy ? 'Enrichment in progress' : profile.learning?.status === 'FAILED' ? 'AI enrichment needs retry' : profile.summary.receiptCount ? 'Ready for new observations' : 'Awaiting first transaction'}</div><Link to="/receipts/new">Add receipt <ArrowUpRight size={15}/></Link></article>
     </div>

@@ -1,10 +1,11 @@
 /* Consumer journey: scoped layout replaces the dashboard shell. */
 :root {
-  color: #17231d;
-  background: #f7f8f5;
-  --green: #176b4d;
+  color: #171b23;
+  background: #f5f6f8;
+  --accent: #2563eb;
+  --green: var(--accent);
   --muted: #68756e;
-  --border: #e2e8e3;
+  --border: #e2e4e8;
 }
 .consumer-app {
   min-height: 100dvh;
@@ -23,7 +24,7 @@
   font-size: 23px;
   gap: 9px;
   letter-spacing: -0.7px;
-  color: #17231d;
+  color: #171b23;
 }
 .brand-dot {
   color: var(--green);
@@ -65,15 +66,15 @@
     transform 0.15s;
 }
 .button:hover {
-  background: #12563e;
+  background: #1d4ed8;
 }
 .button.secondary {
   background: white;
-  border-color: #dbe4dd;
-  color: #234c38;
+  border-color: #dbdee4;
+  color: #23324c;
 }
 .button.secondary:hover {
-  background: #e8f4ec;
+  background: #e8ecf4;
 }
 .button:active {
   transform: translateY(1px);
@@ -105,7 +106,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid #176b4d;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 summary {
@@ -131,14 +132,14 @@ summary {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #52675a;
+  color: #525a67;
   letter-spacing: 0.02em;
   margin: 4px 0 25px;
 }
 .intro-kicker span {
   width: 7px;
   height: 7px;
-  background: #176b4d;
+  background: #2563eb;
   border-radius: 50%;
 }
 .capture-page h1 {
@@ -159,10 +160,10 @@ summary {
 }
 .consumer-upload {
   background: #fff;
-  border: 1px solid #dfe7df;
+  border: 1px solid #dfe2e7;
   border-radius: 24px;
   padding: 30px 32px 20px;
-  box-shadow: 0 8px 32px #263e2910;
+  box-shadow: 0 8px 32px #262f3e10;
   min-height: 0;
   gap: 12px;
   display: flex;
@@ -180,15 +181,15 @@ summary {
 .list-illustration {
   position: relative;
   text-align: left;
-  background: #f7f8f3;
-  border: 1px solid #e1e6da;
+  background: #f3f5f8;
+  border: 1px solid #dadee6;
   width: 215px;
   padding: 22px 20px;
   margin: 8px 0 25px;
   transform: rotate(-5deg);
   border-radius: 8px;
-  box-shadow: 5px 8px 0 #edf1e9;
-  color: #627368;
+  box-shadow: 5px 8px 0 #e9ecf1;
+  color: #626873;
 }
 .paper-line {
   display: flex;
@@ -196,11 +197,11 @@ summary {
   gap: 10px;
   font-size: 13px;
   padding: 8px 0;
-  border-bottom: 1px solid #e2e7dc;
+  border-bottom: 1px solid #dce0e7;
 }
 .paper-line svg {
   width: 15px;
-  color: #176b4d;
+  color: #2563eb;
 }
 .paper-caption {
   display: block;
@@ -212,7 +213,7 @@ summary {
   position: absolute;
   right: -20px;
   bottom: -10px;
-  background: #176b4d;
+  background: #2563eb;
   color: #fff;
   padding: 13px;
   box-sizing: content-box;
@@ -259,13 +260,13 @@ summary {
   width: min(600px, calc(100% - 32px));
   border-radius: 24px;
   background: #fff;
-  color: #17231d;
-  box-shadow: 0 20px 70px #11241940;
+  color: #171b23;
+  box-shadow: 0 20px 70px #11182440;
   margin: auto;
   overflow: auto;
 }
 .consumer-dialog::backdrop {
-  background: #17231d66;
+  background: #171b2366;
 }
 .dialog-content {
   padding: 28px;
@@ -274,7 +275,7 @@ summary {
   height: 4px;
   width: 36px;
   border-radius: 3px;
-  background: #dce4df;
+  background: #dcdfe4;
   margin: 0 auto 22px;
 }
 .drawer-nav {
@@ -305,13 +306,13 @@ summary {
 .journey-step {
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: #6b7a70;
+  color: #6b707a;
   margin-bottom: 16px;
 }
 .list-editor {
   border: 0;
   background: white;
-  box-shadow: 0 4px 18px #253c2608;
+  box-shadow: 0 4px 18px #252d3c08;
   border-radius: 20px;
   padding: 0 20px;
 }
@@ -352,7 +353,7 @@ summary {
 .quantity-stepper button {
   min-width: 44px;
   border: 0;
-  background: #f2f6f1;
+  background: #f1f3f6;
   color: var(--green);
   font-size: 22px;
 }
@@ -369,7 +370,7 @@ summary {
 .sticky-actions {
   position: sticky;
   bottom: 0;
-  background: #f7f8f5f5;
+  background: #f5f6f8f5;
   border-top: 1px solid var(--border);
   padding: 16px 0 max(16px, env(safe-area-inset-bottom));
   display: flex;
@@ -431,13 +432,13 @@ input[type="range"] {
   gap: 6px;
 }
 .filter-chip.selected {
-  background: #e8f4ec;
-  border-color: #176b4d;
-  color: #12563e;
+  background: #e8ecf4;
+  border-color: #2563eb;
+  color: #1d4ed8;
 }
 .segmented {
   display: flex;
-  background: #eaf0e9;
+  background: #e9ecf0;
   padding: 5px;
   border-radius: 14px;
   margin: 12px 0;
@@ -455,7 +456,7 @@ input[type="range"] {
 .segmented .selected {
   background: white;
   box-shadow: 0 2px 6px #0000000a;
-  color: #176b4d;
+  color: #2563eb;
   font-weight: 600;
 }
 .manual-location {
@@ -492,8 +493,8 @@ input[type="range"] {
   gap: 24px;
 }
 .search-orbit {
-  background: #e8f4ec;
-  color: #176b4d;
+  background: #e8ecf4;
+  color: #2563eb;
   width: 100px;
   height: 100px;
   border-radius: 50%;
@@ -503,7 +504,7 @@ input[type="range"] {
 .scan-progress {
   width: 230px;
   height: 4px;
-  background: linear-gradient(90deg, #e1eade, #176b4d, #e1eade);
+  background: linear-gradient(90deg, #dee2ea, #2563eb, #dee2ea);
   background-size: 200%;
   animation: scan 1.5s linear infinite;
   margin: 20px auto;
@@ -525,17 +526,17 @@ input[type="range"] {
   font-size: 34px;
 }
 .value-strip {
-  background: #e8f4ec;
+  background: #e8ecf4;
   border: 0;
   border-radius: 18px;
   padding: 22px 26px;
   gap: 24px;
 }
 .value-strip strong {
-  color: #176b4d;
+  color: #2563eb;
 }
 .value-strip .saving-stat {
-  border-left: 1px solid #c7dccc;
+  border-left: 1px solid #c7cfdc;
 }
 .comparison-layout {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -556,7 +557,7 @@ input[type="range"] {
   background: #fff;
 }
 .store-card.selected {
-  border: 2px solid #176b4d;
+  border: 2px solid #2563eb;
   background: #fff;
 }
 .store-card-footer .text-link {
@@ -584,7 +585,7 @@ input[type="range"] {
 }
 .consumer-content .notice {
   font-size: 13px;
-  background: #f0f3eb;
+  background: #ebeef3;
 }
 .skip-receipt {
   display: flex;
@@ -599,7 +600,7 @@ input[type="range"] {
   margin: 8px;
 }
 .receipt-prompt .text-link {
-  background: #176b4d;
+  background: #2563eb;
   color: #fff;
   min-height: 52px;
   padding: 12px 20px;
@@ -884,7 +885,7 @@ input[type="range"] {
 .shopping-progress progress {
   width: 100%;
   height: 8px;
-  accent-color: #176b4d;
+  accent-color: #2563eb;
   border: 0;
   border-radius: 8px;
 }
@@ -897,20 +898,20 @@ input[type="range"] {
 .dev-metrics span { text-transform: capitalize; color: var(--muted); }
 .dev-table { overflow-x: auto; }
 .dev-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
-.dev-table th,.dev-table td { padding: 12px 8px; border-bottom: 1px solid #e6e8df; vertical-align: top; min-width: 140px; }
+.dev-table th,.dev-table td { padding: 12px 8px; border-bottom: 1px solid #dfe2e8; vertical-align: top; min-width: 140px; }
 .dev-table td:first-child { min-width: 230px; }
 .dev-table small { display: block; margin-top: 5px; }
-.dev-json { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto; background: #f2f4ed; padding: 16px; }
-.dev-page details { padding: 12px 0; border-bottom: 1px solid #e6e8df; }
+.dev-json { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto; background: #edf0f4; padding: 16px; }
+.dev-page details { padding: 12px 0; border-bottom: 1px solid #dfe2e8; }
 .dev-page .actions { margin: 14px 0; }
 .image-paste { margin-top: 14px; }
 
 .dev-page .dev-table { max-height: 560px; overflow: auto; }
 .dev-page .dev-table thead { position: sticky; top: 0; background: white; z-index: 1; }
 
-.matched-product{display:flex;align-items:flex-start;gap:18px;margin-bottom:18px}.matched-product .grow{min-width:0}.priced-alternative{border-top:1px solid #e6ecdf;padding:16px 0}.matched-product h3{margin:8px 0}
+.matched-product{display:flex;align-items:flex-start;gap:18px;margin-bottom:18px}.matched-product .grow{min-width:0}.priced-alternative{border-top:1px solid #dfe4ec;padding:16px 0}.matched-product h3{margin:8px 0}
 
 .badge.estimated_complete { color:#785412; background:#fff3ce; }
 .price-marker.estimated_complete { background:#fff3ce; color:#684714; border-color:#dfb755; }
 .substitution-toggle { display:flex; align-items:center; gap:.6rem; padding:.75rem 0; font-size:.9rem; }
-.substitution-toggle input { width:1.15rem; height:1.15rem; accent-color:var(--primary, #147d66); }
+.substitution-toggle input { width:1.15rem; height:1.15rem; accent-color:var(--primary, #143b7d); }

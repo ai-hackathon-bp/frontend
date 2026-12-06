@@ -14,11 +14,11 @@ function Fallback() {
   return (
     <div className="avatar-fallback" role="img" aria-label="Your Shopping Twin">
       <svg viewBox="0 0 140 180" width="130" aria-hidden="true">
-        <rect x="28" y="87" width="84" height="84" rx="34" fill="#528c69" />
+        <rect x="28" y="87" width="84" height="84" rx="34" fill="#4c83d6" />
         <circle cx="70" cy="56" r="37" fill="#e3bba4" />
-        <path d="M34 47Q35 8 70 17Q109 13 107 49Q84 25 34 47" fill="#233e35" />
-        <circle cx="57" cy="55" r="3" fill="#233e35" />
-        <circle cx="83" cy="55" r="3" fill="#233e35" />
+        <path d="M34 47Q35 8 70 17Q109 13 107 49Q84 25 34 47" fill="#233b62" />
+        <circle cx="57" cy="55" r="3" fill="#233b62" />
+        <circle cx="83" cy="55" r="3" fill="#233b62" />
         <path
           d="M60 70Q70 81 80 70"
           fill="none"
@@ -62,9 +62,9 @@ export default function TwinAvatar({
   );
   const [color, setColor] = useState(() => {
     try {
-      return localStorage.getItem("shopping-twin-avatar-color") || "#528c69";
+      return localStorage.getItem("shopping-twin-avatar-color") || "#4c83d6";
     } catch {
-      return "#528c69";
+      return "#4c83d6";
     }
   });
   const [supported] = useState(() => {
@@ -137,7 +137,7 @@ export default function TwinAvatar({
               >
                 <ambientLight intensity={1.4} />
                 <directionalLight position={[3, 5, 4]} intensity={2.2} />
-                <hemisphereLight args={["#fff8e6", "#728b68", 1]} />
+                <hemisphereLight args={["#fff8e6", "#6884ad", 1]} />
                 {asset?.startsWith("/models/") ? (
                   <LocalAvatar url={asset} />
                 ) : (
@@ -175,7 +175,7 @@ export default function TwinAvatar({
         )}
       </div>
       <div className="avatar-options" aria-label="Avatar appearance">
-        {["#528c69", "#6988aa", "#bc836b"].map((c) => (
+        {["#4c83d6", "#6988aa", "#bc836b"].map((c) => (
           <button
             key={c}
             aria-label={`Avatar color ${c}`}

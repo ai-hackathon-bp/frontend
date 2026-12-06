@@ -48,6 +48,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  await page.route('https://tiles.openfreemap.org/**', route => route.abort());
   await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.goto(`/shopping/${list.id}/products`);
   await page.getByRole('heading', { name: 'Suggested for your list' }).waitFor();

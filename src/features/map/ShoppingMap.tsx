@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, TileLayer, Marker, useMap, useMapEvents, CircleMarker, Circle, Polygon } from "react-leaflet";
+import { MapContainer, Marker, useMap, useMapEvents, CircleMarker, Circle, Polygon } from "react-leaflet";
 import { LocateFixed, MapPinOff } from "lucide-react";
 import L from "leaflet";
 import type { Basket } from "../../types";
 import { money } from "../../utils/format";
 import { priceMarkerIds } from "./markerVisibility";
+import { Basemap } from "./Basemap";
 
 export function markerPrice(basket: Basket) {
   return `${basket.total == null && basket.pricedItems > 0 ? "Partial · " : ""}${basket.estimatedPriceItems ? "~" : ""}${money(basket.total ?? (basket.pricedItems > 0 ? basket.knownSubtotal : null))}`;
@@ -76,10 +77,10 @@ function MapContent({ baskets, selectedId, onSelect, center, radiusKm }: {
   return <>
     <Polygon className="search-radius-mask" interactive={false} smoothFactor={0}
       positions={[[outer.getNorthWest(), outer.getNorthEast(), outer.getSouthEast(), outer.getSouthWest()], boundary]}
-      pathOptions={{stroke: false, fillColor: "#163629", fillOpacity: .24, fillRule: "evenodd"}} />
+      pathOptions={{stroke: false, fillColor: "#132d52", fillOpacity: .24, fillRule: "evenodd"}} />
     <Circle className="search-radius" center={center} radius={radiusKm * 1000} interactive={false}
-      pathOptions={{color: "#285b46", weight: 1.5, opacity: .5, fill: false, dashArray: "5 7"}} />
-    <CircleMarker className="search-center" center={center} radius={6} interactive={false} pathOptions={{color: "#fff", weight: 3, fillColor: "#285b46", fillOpacity: 1}} />
+      pathOptions={{color: "#2563eb", weight: 1.5, opacity: .5, fill: false, dashArray: "5 7"}} />
+    <CircleMarker className="search-center" center={center} radius={6} interactive={false} pathOptions={{color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1}} />
     {baskets.map(b => <StorePriceMarker key={b.store.id} basket={b} expanded={prices.has(b.store.id)} selected={b.store.id === selectedId} onSelect={() => onSelect(b.store.id)}/>)}
     <div className="map-reset-control" ref={el => { if (el) L.DomEvent.disableClickPropagation(el); }}><button type="button" className="icon-button" onClick={e => {e.stopPropagation(); reset();}} aria-label="Show search area" title="Show search area"><LocateFixed size={19}/></button></div>
   </>;
@@ -91,9 +92,8 @@ export function ShoppingMap({ baskets, selectedId, onSelect, center, radiusKm }:
   const [tileError, setTileError] = useState(false);
   return <div className="shopping-map" aria-label={`Shop map, ${radiusKm} km search radius`}>
     {tileError && <div className="map-offline" role="status"><MapPinOff size={16}/> Map unavailable · shops still listed</div>}
-    <MapContainer center={center} zoom={13} scrollWheelZoom style={{height: "100%", width: "100%"}}>
-      <TileLayer url={import.meta.env.VITE_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png"}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' eventHandlers={{tileerror: () => setTileError(true)}} />
+    <MapContainer center={center} zoom={13} minZoom={2} maxZoom={19} maxBounds={[[-85, -Infinity], [85, Infinity]]} maxBoundsViscosity={1} scrollWheelZoom style={{height: "100%", width: "100%"}}>
+      <Basemap onUnavailable={setTileError}/>
       <MapContent baskets={baskets} selectedId={selectedId} onSelect={onSelect} center={center} radiusKm={radiusKm}/>
     </MapContainer>
     <div className="map-hint"><span className="hint-pill"/><span>Best deals</span><i/> Zoom for more prices</div>

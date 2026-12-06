@@ -71,6 +71,7 @@ try {
     assert.equal(item.preferredProductId, line.preferredProduct?.id ?? null);
   }
   const page = await context.newPage();
+  await page.route('https://tiles.openfreemap.org/**', route => route.abort());
   await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.goto(`/comparisons/${comparison.id}`);
   await page.getByTestId(`store-${comparison.baskets[0].store.id}`).waitFor();

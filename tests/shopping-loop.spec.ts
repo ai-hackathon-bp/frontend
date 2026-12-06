@@ -6,6 +6,7 @@ test("shopping, reconciliation and three receipts change the next recommendation
   page,
 }) => {
   // Do not fetch community tiles during automated tests; verify the offline list fallback.
+  await page.route("https://tiles.openfreemap.org/**", route => route.abort());
   await page.route("https://tile.openstreetmap.org/**", (route) =>
     route.abort(),
   );

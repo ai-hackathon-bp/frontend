@@ -1,3 +1,5 @@
+Latest 2026-12-06: simplified OpenFreeMap Positron basemap and consistent blue accent across the app. Lazy vector renderer with raster fallback; no server key/migration needed. 32 unit tests and 11 browser journeys pass. See [handoff](handoffs/2026-12-06-map-blue-02.md).
+
 Latest 2026-12-06: compact discovery map/cards, zoom-dependent deal prices, map/list selection without popups, shaded search-radius exterior and larger dots. Frontend only; 32 unit tests, 9 browser tests and live 168-store smoke passed. See [handoff](handoffs/2026-12-06-map-design-01.md).
 
 Latest 2026-12-05: Digital Twin investor statistics and showcase fixes (frontend d0a6787 / ae279f5, backend 97ff2eb). Real-data/sample chart separation, async duplicate preview, recoverable product selection, indexed planning lookup; no schema or runtime change. See [handoff](handoffs/2026-12-05-twin-stats-demo-01.md). Public tunnel returned Cloudflare 1033 at audit time; restore connector before remote demo.

@@ -55,6 +55,7 @@ test("guest survives a lost server session and upgrades without losing lists", a
 test("mobile widths, editing, explicit location, chain filters, sorting and accessible drawer", async ({
   page,
 }) => {
+  await page.route("https://tiles.openfreemap.org/**", route => route.abort());
   await page.route("https://tile.openstreetmap.org/**", (r) => r.abort());
   await page.context().grantPermissions(["geolocation"]);
   await page
