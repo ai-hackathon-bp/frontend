@@ -5,6 +5,7 @@ import { MapPin, LocateFixed, ArrowLeft, Check } from "lucide-react";
 import { api } from "../../api/client";
 import type { Comparison, Store } from "../../types";
 import { ErrorState, Loading, PageTitle } from "../../components/ui";
+import { DEFAULT_LOCATION } from "../../config/searchDefaults";
 export interface SearchPreferences {
   latitude: number;
   longitude: number;
@@ -14,10 +15,8 @@ export interface SearchPreferences {
   ranking: "price" | "match" | "nearest" | "balance";
 }
 export const defaults: SearchPreferences = {
-  latitude: 47.4979,
-  longitude: 19.0402,
-  radius: 3,
-  locationLabel: "Budapest city centre · demo location",
+  ...DEFAULT_LOCATION,
+  locationLabel: "Budapest",
   chains: [],
   ranking: "balance",
 };
@@ -159,8 +158,8 @@ function Editor({
             {[
               {
                 name: "Budapest city centre",
-                latitude: 47.4979,
-                longitude: 19.0402,
+                latitude: DEFAULT_LOCATION.latitude,
+                longitude: DEFAULT_LOCATION.longitude,
               },
               {
                 name: "Budapest Parliament",
