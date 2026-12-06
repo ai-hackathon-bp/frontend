@@ -84,7 +84,7 @@ export default function Session() {
         )}
       </BottomActionBar>
       <p className="fine">
-        Prices and stores are synthetic demo data. A receipt is optional.
+        Check final prices in store. A receipt is optional.
       </p>
     </div>
   );
