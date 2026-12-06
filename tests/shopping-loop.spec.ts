@@ -57,25 +57,11 @@ test("shopping, reconciliation and three receipts change the next recommendation
     await page
       .getByLabel("Upload receipt images")
       .setInputFiles(fixture("pepsi-" + n));
-    await page
-      .getByRole("button", { name: "Review uploaded receipts" })
-      .click();
-    await expect(
-      page.getByRole("heading", { name: "What did you actually buy?" }),
-    ).toBeVisible();
-    if (n === 1)
-      await expect(
-        page.getByLabel("Match status 1", { exact: true }),
-      ).toHaveValue("SUBSTITUTION");
-    await page
-      .getByLabel("I reviewed these purchases and reconciliation matches.")
-      .check();
-    await page
-      .getByRole("button", { name: "Confirm receipt", exact: true })
-      .click();
+    await expect(page.getByRole("button", {name: "Confirm receipt", exact:true})).toHaveCount(0);
+    await expect(page.getByRole("button", {name: "Correct this receipt", exact:true})).toHaveCount(0);
     await expect(
       page.getByRole("heading", {
-        name: "Your shopping preferences have been updated.",
+        name: "Receipt saved.",
       }),
     ).toBeVisible();
     if (n < 3)
@@ -143,15 +129,9 @@ test("arbitrary images require manual entry and duplicate fixtures do not learn 
   await page
     .getByRole("button", { name: "Demo Pepsi receipt 1", exact: true })
     .click();
-  await page
-    .getByLabel("I reviewed these purchases and reconciliation matches.")
-    .check();
-  await page
-    .getByRole("button", { name: "Confirm receipt", exact: true })
-    .click();
   await expect(
     page.getByRole("heading", {
-      name: "Your shopping preferences have been updated.",
+      name: "Receipt saved.",
     }),
   ).toBeVisible();
   await page.goto("/receipts/new");

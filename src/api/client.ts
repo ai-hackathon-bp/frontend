@@ -29,7 +29,7 @@ export async function api<T>(
       method,
       credentials: "include",
       signal: AbortSignal.timeout(
-        path.endsWith("/scan") || path.endsWith("/resolve-products") || path.endsWith("/shopping-lists") || path.endsWith("/compare") || path.endsWith("/recalculate")
+        path.endsWith("/scan") || path.endsWith("/ingest") || path.endsWith("/resolve-products") || path.endsWith("/shopping-lists") || path.endsWith("/compare") || path.endsWith("/recalculate")
           ? 200000
           : 20000,
       ),

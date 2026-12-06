@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
-import path from 'node:path';
 
 test('receipt totals are reviewable and server confirmation errors survive a saved revision', async ({ page }) => {
   await page.goto('/receipts/new');
-  await page.getByLabel('Upload receipt images').setInputFiles(path.resolve('public/fixtures/pepsi-1.png'));
-  await page.getByRole('button', { name: 'Review uploaded receipts' }).click();
+  await expect(page.getByRole('heading', {name:'Add your receipt.'})).toBeVisible();
+  // Legacy/manual API remains editable; uploads now bypass review entirely.
+  const token = await (await page.request.get('/api/v1/auth/csrf')).json();
+  const draftResponse = await page.request.post('/api/v1/receipts/scan', {headers:{'X-CSRF-TOKEN':token.token}, multipart:{fixture:'pepsi-1'}});
+  expect(draftResponse.ok()).toBe(true);
+  const draft = await draftResponse.json();
+  await page.goto(`/receipts/${draft.id}`);
   const total = page.getByLabel('Receipt total (HUF)');
   await expect(total).toBeVisible();
   const originalTotal = Number(await total.inputValue());

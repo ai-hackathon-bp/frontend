@@ -157,11 +157,11 @@ function ReceiptEditor({ receipt: r, save }: {
     <div className="narrow">
       <PageTitle
         eyebrow={
-          r.status === "CONFIRMED" ? "PURCHASE CONFIRMED" : "RECEIPT REVIEW"
+          r.status === "CONFIRMED" ? (r.confirmationMode === "AUTOMATIC" ? "SAVED AUTOMATICALLY" : "PURCHASE CONFIRMED") : "RECEIPT REVIEW"
         }
         title={
           r.status === "CONFIRMED"
-            ? "Your shopping preferences have been updated."
+            ? (r.confirmationMode === "AUTOMATIC" ? "Receipt saved." : "Your shopping preferences have been updated.")
             : "What did you actually buy?"
         }
       >
@@ -177,7 +177,7 @@ function ReceiptEditor({ receipt: r, save }: {
       )}
       {loc.state?.more > 0 && (
         <Notice>
-          {loc.state.more} more receipts await review in{" "}
+          {loc.state.more} more {loc.state.more === 1 ? "receipt" : "receipts"} saved in{" "}
           <Link to="/receipts">your receipts</Link>.
         </Notice>
       )}
@@ -188,7 +188,7 @@ function ReceiptEditor({ receipt: r, save }: {
             <span className="success-icon">
               <Check size={34} />
             </span>
-            <h2>One more shop. A little more you.</h2>
+            <h2>{r.confirmationMode === "AUTOMATIC" ? "Your twin is up to date." : "One more shop. A little more you."}</h2>
             <p className="muted">
               Next time, we’ll have a better idea of the products you usually
               buy.
@@ -214,19 +214,19 @@ function ReceiptEditor({ receipt: r, save }: {
               <Link className="button secondary" to="/receipts/new">
                 Add another receipt
               </Link>
-              <button
+              {r.confirmationMode !== "AUTOMATIC" && <button
                 type="button"
                 className="button secondary"
                 disabled={reopen.isPending}
                 onClick={() => reopen.mutate()}
               >
                 Correct this receipt
-              </button>
+              </button>}
             </div>
-            <p className="fine">
+            {r.confirmationMode !== "AUTOMATIC" && <p className="fine">
               Correcting a receipt removes its learning evidence until you
               review and confirm it again.
-            </p>
+            </p>}
             {reopen.error && <ErrorState error={reopen.error} />}
           </div>
           <Link className="text-link" to="/shopping/new">

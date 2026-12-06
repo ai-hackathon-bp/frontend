@@ -185,6 +185,7 @@ export interface ReceiptItem {
   matchStatus: string;
 }
 export interface Receipt {
+  confirmationMode?: "MANUAL" | "AUTOMATIC";
   id: number;
   version: number;
   sessionId: number | null;
